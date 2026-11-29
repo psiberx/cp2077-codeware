@@ -626,6 +626,8 @@ public:
 
         static_assert(std::is_base_of_v<Context, TClass>);
 
+        aFlags.b4 = 1; // Skip serialization in cooked mode
+
         const auto offset = reinterpret_cast<size_t>(&(reinterpret_cast<Context const volatile*>(0)->*AProperty));
 
         auto* type = ResolveType<Value>();
