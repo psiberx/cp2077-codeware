@@ -139,9 +139,11 @@ struct Reflection
 
     static Red::DynArray<Red::Handle<ReflectionType>> GetTypes()
     {
-        Red::DynArray<Red::Handle<ReflectionType>> wrappers;
-
         auto rtti = Red::CRTTISystem::Get();
+
+        Red::DynArray<Red::Handle<ReflectionType>> wrappers;
+        wrappers.Reserve(rtti->types.size);
+
         rtti->types.ForEach([&wrappers](Red::CName, Red::CBaseRTTIType* aType) {
             wrappers.PushBack(Red::MakeHandle<ReflectionType>(aType));
         });
@@ -151,15 +153,18 @@ struct Reflection
 
     static Red::DynArray<Red::Handle<ReflectionClass>> GetClasses()
     {
-        Red::DynArray<Red::Handle<ReflectionClass>> wrappers;
-
         auto rtti = Red::CRTTISystem::Get();
-        rtti->types.ForEach([&wrappers](Red::CName, Red::CBaseRTTIType* aType) {
-            if (aType->GetType() == Red::ERTTIType::Class)
-            {
-                wrappers.PushBack(Red::MakeHandle<ReflectionClass>(reinterpret_cast<Red::CClass*>(aType)));
-            }
-        });
+
+        Red::DynArray<Red::CClass*> classes;
+        rtti->GetClasses(nullptr, classes, nullptr, true);
+
+        Red::DynArray<Red::Handle<ReflectionClass>> wrappers;
+        wrappers.Reserve(classes.Size());
+
+        for (const auto& type : classes)
+        {
+            wrappers.PushBack(Red::MakeHandle<ReflectionClass>(type));
+        }
 
         return wrappers;
     }
@@ -172,9 +177,11 @@ struct Reflection
         if (!base)
             return {};
 
-        Red::DynArray<Red::Handle<ReflectionClass>> wrappers;
         Red::DynArray<Red::CClass*> classes;
         rtti->GetClasses(base, classes, nullptr, true);
+
+        Red::DynArray<Red::Handle<ReflectionClass>> wrappers;
+        wrappers.Reserve(classes.Size());
 
         for (const auto& derived : classes)
         {
@@ -186,39 +193,47 @@ struct Reflection
 
     static Red::DynArray<Red::Handle<ReflectionEnum>> GetEnums()
     {
-        Red::DynArray<Red::Handle<ReflectionEnum>> wrappers;
-
         auto rtti = Red::CRTTISystem::Get();
-        rtti->types.ForEach([&wrappers](Red::CName, Red::CBaseRTTIType* aType) {
-            if (aType->GetType() == Red::ERTTIType::Enum)
-            {
-                wrappers.PushBack(Red::MakeHandle<ReflectionEnum>(reinterpret_cast<Red::CEnum*>(aType)));
-            }
-        });
+
+        Red::DynArray<Red::CEnum*> enums;
+        rtti->GetEnums(enums);
+
+        Red::DynArray<Red::Handle<ReflectionEnum>> wrappers;
+        wrappers.Reserve(enums.Size());
+
+        for (const auto& type : enums)
+        {
+            wrappers.PushBack(Red::MakeHandle<ReflectionEnum>(type));
+        }
 
         return wrappers;
     }
 
     static Red::DynArray<Red::Handle<ReflectionBitfield>> GetBitfields()
     {
-        Red::DynArray<Red::Handle<ReflectionBitfield>> wrappers;
-
         auto rtti = Red::CRTTISystem::Get();
-        rtti->types.ForEach([&wrappers](Red::CName, Red::CBaseRTTIType* aType) {
-            if (aType->GetType() == Red::ERTTIType::BitField)
-            {
-                wrappers.PushBack(Red::MakeHandle<ReflectionBitfield>(reinterpret_cast<Red::CBitfield*>(aType)));
-            }
-        });
+
+        Red::DynArray<Red::CBitfield*> bitfields;
+        rtti->GetBitfields(bitfields);
+
+        Red::DynArray<Red::Handle<ReflectionBitfield>> wrappers;
+        wrappers.Reserve(bitfields.Size());
+
+        for (const auto& type : bitfields)
+        {
+            wrappers.PushBack(Red::MakeHandle<ReflectionBitfield>(type));
+        }
 
         return wrappers;
     }
 
     static Red::DynArray<Red::Handle<ReflectionStaticFunc>> GetGlobalFunctions()
     {
-        Red::DynArray<Red::Handle<ReflectionStaticFunc>> wrappers;
-
         auto rtti = Red::CRTTISystem::Get();
+
+        Red::DynArray<Red::Handle<ReflectionStaticFunc>> wrappers;
+        wrappers.Reserve(rtti->funcs.size);
+
         rtti->funcs.ForEach([&wrappers](Red::CName, Red::CGlobalFunction* aFunc) {
             wrappers.PushBack(Red::MakeHandle<ReflectionStaticFunc>(aFunc));
         });
