@@ -78,6 +78,8 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
     Red::GetClass<gameuiBaseUIDataTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
     Red::GetClass<scnChatterTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
 
+    Red::ScriptClass* pIScriptableClassDef{nullptr};
+
     for (auto& classDef : aBundle->classes)
     {
         if (classDef->flags.isNative)
@@ -86,6 +88,10 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
             {
                 classDef->flags.isStruct = true;
                 classDef->parent = nullptr;
+            }
+            else if (classDef->name == IScriptableTypeName)
+            {
+                pIScriptableClassDef = classDef;
             }
             else if (classDef->name == audioEventElementTypeName || classDef->name == entLODDefinitionTypeName)
             {
@@ -130,6 +136,23 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
 
                     classDef->parent = reinterpret_cast<Red::ScriptClass*>(*parentDef);
                 }
+            }
+        }
+        else if (!classDef->flags.isStruct)
+        {
+            auto parentDef = classDef->parent;
+            while (parentDef)
+            {
+                if (parentDef->name == IScriptableTypeName)
+                {
+                    break;
+                }
+                if (parentDef->name == ISerializableTypeName)
+                {
+                    classDef->parent = pIScriptableClassDef;
+                    break;
+                }
+                parentDef = parentDef->parent;
             }
         }
     }
