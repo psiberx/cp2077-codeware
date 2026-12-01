@@ -138,21 +138,29 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
                 }
             }
         }
-        else if (!classDef->flags.isStruct)
+        else
         {
-            auto parentDef = classDef->parent;
-            while (parentDef)
+            for (auto& prop : classDef->properties)
             {
-                if (parentDef->name == IScriptableTypeName)
+                prop->flags.b01 = 1;
+            }
+
+            if (!classDef->flags.isStruct)
+            {
+                auto parentDef = classDef->parent;
+                while (parentDef)
                 {
-                    break;
+                    if (parentDef->name == IScriptableTypeName)
+                    {
+                        break;
+                    }
+                    if (parentDef->name == ISerializableTypeName)
+                    {
+                        classDef->parent = pIScriptableClassDef;
+                        break;
+                    }
+                    parentDef = parentDef->parent;
                 }
-                if (parentDef->name == ISerializableTypeName)
-                {
-                    classDef->parent = pIScriptableClassDef;
-                    break;
-                }
-                parentDef = parentDef->parent;
             }
         }
     }
@@ -178,7 +186,7 @@ bool App::ScriptingService::OnValidateProperty(void* aValidator, Red::ScriptProp
     return Raw::ScriptValidator::ValidateProperty(aValidator, aScriptProp, aNativeProp);
 }
 
-bool App::ScriptingService::OnValidateScriptType(Red::CBaseRTTIType* aNativeType, Red::ScriptType* aScriptType)
+bool App::ScriptingService::OnValidateScriptType(Red::IType* aNativeType, Red::ScriptType* aScriptType)
 {
     if (aScriptType->metaType == Red::EScriptType::DynArray)
     {
@@ -239,7 +247,7 @@ void App::ScriptingService::OnRegisterScriptOpCodes()
 }
 
 void App::ScriptingService::ScriptOpCodeNew(Red::IScriptable*, Red::CStackFrame* aFrame, void* aRet,
-                                            Red::CBaseRTTIType*)
+                                            Red::IType*)
 {
     auto instanceType = *reinterpret_cast<Red::CClass**>(aFrame->code);
     aFrame->code += sizeof(Red::CClass*);
@@ -251,7 +259,7 @@ void App::ScriptingService::ScriptOpCodeNew(Red::IScriptable*, Red::CStackFrame*
 }
 
 void App::ScriptingService::ScriptOpCodeCast(Red::IScriptable*, Red::CStackFrame* aFrame, void* aLhs,
-                                             Red::CBaseRTTIType*)
+                                             Red::IType*)
 {
     auto lhsType = *reinterpret_cast<Red::CClass**>(aFrame->code);
     aFrame->code += sizeof(Red::CClass*);
@@ -301,7 +309,7 @@ void App::ScriptingService::OnCreateInstance(Red::IScriptable*& aInstance, Red::
 }
 
 void App::ScriptingService::GetScriptGameInstance(Red::IScriptable*, Red::CStackFrame* aFrame,
-                                                  Red::ScriptGameInstance* aRet, Red::CBaseRTTIType*)
+                                                  Red::ScriptGameInstance* aRet, Red::IType*)
 {
     ++aFrame->code;
 

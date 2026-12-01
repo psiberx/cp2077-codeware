@@ -1,4 +1,5 @@
 #include "Application.hpp"
+#include "App/Depot/SerializationService.hpp"
 #include "App/Entity/PersistencyService.hpp"
 #include "App/Environment.hpp"
 #include "App/Localization/LocalizationService.hpp"
@@ -35,6 +36,7 @@ App::Application::Application(HMODULE aHandle, const RED4ext::v1::Sdk* aSdk)
     Register<Support::RedLibProvider>();
 
     Register<App::ScriptingService>(Env::PersistentDir());
+    Register<App::SerializationService>();
     Register<App::LocalizationService>();
     Register<App::PersistencyService>();
     Register<App::ResourcePathRegistry>(Env::KnownHashesPath());

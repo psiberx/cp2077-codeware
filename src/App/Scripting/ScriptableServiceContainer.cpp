@@ -113,7 +113,7 @@ void App::ScriptableServiceContainer::SaveState()
 
     try
     {
-        Red::ObjectSerializer::SaveToFile(state, m_stateFilePath);
+        Red::ObjectSerializer::WriteToFile(state, m_stateFilePath);
     }
     catch (std::exception& ex)
     {

@@ -1,5 +1,7 @@
 #pragma once
 
+// clang-format off
+
 namespace Red::AddressLib
 {
 constexpr uint32_t Main = 240386859;
@@ -320,14 +322,6 @@ constexpr uint32_t ResourcePath_Create = 3998356057;
 
 constexpr uint32_t ResourceReference_EnsureLoaded = 2017464375;
 
-constexpr uint32_t ResourceSerializer_Deserialize = 2901686778;
-constexpr uint32_t ResourceSerializer_ExecutePostLoad = 1350901460;
-constexpr uint32_t ResourceSerializer_Load = 2577814646;
-constexpr uint32_t ResourceSerializer_OnDependenciesReady = 3892979844;
-constexpr uint32_t ResourceSerializer_OnResourceReady = 1147149338;
-constexpr uint32_t ResourceSerializer_ScheduleFinalizeJobs = 4272634361;
-constexpr uint32_t ResourceSerializer_SchedulePostLoadJobs = 3599579551;
-
 constexpr uint32_t RuntimeEntityRegistry_RegisterEntity = 2840271332; // world::RuntimeEntityRegistry::RegisterEntity
 constexpr uint32_t RuntimeEntityRegistry_UnregisterEntity = 3878623943;
 
@@ -419,4 +413,58 @@ constexpr uint32_t WorldNodeInstance_Attach = 3515291207;
 constexpr uint32_t WorldNodeInstance_Detach = 3473806907;
 constexpr uint32_t WorldNodeInstance_Initialize = 624308217;
 constexpr uint32_t WorldNodeInstance_SetVisibility = 2290487415;
+
+constexpr uint32_t BinaryLoaderAsyncContext_BuildDeserializationJobChain = 2615093182; // serialization::helper::BuildDeserializationJobChain
+constexpr uint32_t BinaryLoaderAsyncContext_ExecutePostLoad = 3892979844;
+constexpr uint32_t BinaryLoaderAsyncContext_FinalizeJob = 3044156895;
+constexpr uint32_t BinaryLoaderAsyncContext_IsCancelRequested = 824908873; // serialization::helper::BinaryLoaderAsyncContext::IsCancelRequested
+constexpr uint32_t BinaryLoaderAsyncContext_KickOffImportsFromDependencyCache = 1197026265; // serialization::helper::KickOffImportsFromDependencyCache
+constexpr uint32_t BinaryLoaderAsyncContext_LoadFileTableHeader = 3216121256; // serialization::helper::LoadFileTableHeader
+constexpr uint32_t BinaryLoaderAsyncContext_LoadObjectData = 780082120; // serialization::helper::LoadObjectData
+constexpr uint32_t BinaryLoaderAsyncContext_NotifyFinished = 1147149338; // serialization::helper::NotifyFinished
+constexpr uint32_t BinaryLoaderAsyncContext_OnObjectDataLoaded = 461646070; // serialization::helper::OnObjectDataLoaded
+constexpr uint32_t BinaryLoaderAsyncContext_ScheduleFinalizeJobs = 4272634361;
+constexpr uint32_t BinaryLoaderAsyncContext_SchedulePostLoadJobs = 3599579551;
+constexpr uint32_t BinaryLoaderAsyncContext_ctor = 1877546326; // serialization::helper::BinaryLoaderAsyncContext::BinaryLoaderAsyncContext
+constexpr uint32_t BinaryLoaderAsyncContext_dtor = 1881150807; // serialization::helper::BinaryLoaderAsyncContext::~BinaryLoaderAsyncContext
+
+constexpr uint32_t BinaryLoader_LoadAsyncWithCallback = 2577814646; // serialization::BinaryLoader::LoadAsyncWithCallback
+constexpr uint32_t BinaryLoader_LoadFromMemory = 1175004170; // serialization::BinaryLoader::LoadFromMemory
+
+constexpr uint32_t BinarySaver_SetupExports = 1580605974; // serialization::BinarySaver::SetupExports
+constexpr uint32_t BinarySaver_SetupNames = 75702549; // serialization::BinarySaver::SetupNames
+constexpr uint32_t BinarySaver_WriteBuffers = 3339791856; // serialization::BinarySaver::WriteBuffers
+constexpr uint32_t BinarySaver_WriteExports = 3652267544; // serialization::BinarySaver::WriteExports
+
+constexpr uint32_t BufferHandleRO_dtor = 635702847; // serialization::BufferHandleRO::~BufferHandleRO
+
+constexpr uint32_t Decompressor_DecompressData = 1842682851; // serialization::Decompressor::DecompressData
+
+constexpr uint32_t DeferredDataBufferType_Serialize = 274538689; // serialization::DeferredDataBufferType::Serialize
+
+constexpr uint32_t DeferredDataBuffer_LoadContentDirect = 2358255561; // serialization::DeferredDataBuffer::Editor_LoadContentDirect
+constexpr uint32_t DeferredDataBuffer_Serialize = 4145354443; // serialization::DeferredDataBuffer::Serialize
+
+constexpr uint32_t FileTablesBuilder_AddBuffer = 2040469668; // serialization::FileTablesBuilder::AddBuffer
+constexpr uint32_t FileTablesBuilder_MapString = 2006784339; // serialization::FileTablesBuilder::MapString
+constexpr uint32_t FileTablesBuilder_ctor = 3310165295; // serialization::FileTablesBuilder::FileTablesBuilder
+constexpr uint32_t FileTablesBuilder_dtor = 1499008922; // serialization::FileTablesBuilder::~FileTablesBuilder
+
+constexpr uint32_t FileTables_Save = 4134867523; // serialization::FileTables::Save
+
+constexpr uint32_t LoadingContext_ctor = 786501274; // serialization::LoadingContext::LoadingContext
+
+constexpr uint32_t RuntimeTables_LoadExports = 2901686778; // serialization::RuntimeTables::LoadExports
+constexpr uint32_t RuntimeTables_PostLoad = 1350901460; // serialization::RuntimeTables::PostLoad
+
+constexpr uint32_t StructureMapper_MapBuffer = 4292550062; // serialization::StructureMapper::MapBuffer
+constexpr uint32_t StructureMapper_MapName = 2633307465; // serialization::StructureMapper::MapName
+constexpr uint32_t StructureMapper_MapObjects = 3013351939; // serialization::StructureMapper::MapObjects
+constexpr uint32_t StructureMapper_MapPointer = 2068061927; // serialization::StructureMapper::MapPointer
+constexpr uint32_t StructureMapper_MapResourceDeferredReference = 1505960539; // serialization::StructureMapper::MapResourceDeferredReference
+constexpr uint32_t StructureMapper_MapResourceReference = 1221664570; // serialization::StructureMapper::MapResourceReference
+constexpr uint32_t StructureMapper_MapType = 1639716971; // serialization::StructureMapper::MapType
+constexpr uint32_t StructureMapper_dtor = 1173360434; // serialization::StructureMapper::~StructureMapper
 }
+
+// clang-format on

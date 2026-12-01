@@ -29,26 +29,26 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return IsHooked<Raw::ResourceSerializer::ScheduleFinalizeJobs>() ||
-               HookBefore<Raw::ResourceSerializer::ScheduleFinalizeJobs>(&OnScheduleFinalizeJobs);
+        return IsHooked<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>() ||
+               HookBefore<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>(&OnScheduleFinalizeJobs);
     }
 
     bool OnDeactivateHook() override
     {
-        return !IsHooked<Raw::ResourceSerializer::ScheduleFinalizeJobs>() ||
-               Unhook<Raw::ResourceSerializer::ScheduleFinalizeJobs>();
+        return !IsHooked<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>() ||
+               Unhook<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>();
     }
 
     inline static void OnScheduleFinalizeJobs(uint64_t a1, uint8_t a2, uint64_t a3, uint64_t a4,
-                                              Red::ResourceSerializer** aCaptures)
+                                              Red::BinaryLoaderAsyncContext** aCaptures)
     {
         auto* jobQueue = reinterpret_cast<Red::JobQueue*>(a3 - offsetof(Red::JobQueue, unk10));
         auto* serializer = *aCaptures;
 
         jobQueue->Dispatch([serializer](const Red::JobGroup& aJobGroup) {
-            if (!serializer->serializables.IsEmpty())
+            if (!serializer->result.roots.IsEmpty())
             {
-                for (const auto& serializable : serializer->serializables)
+                for (const auto& serializable : serializer->result.roots)
                 {
                     if (const auto& resource = Red::Cast<Red::CResource>(serializable))
                     {

@@ -31,30 +31,30 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return (IsHooked<Raw::ResourceSerializer::SchedulePostLoadJobs>() ||
-                HookBefore<Raw::ResourceSerializer::SchedulePostLoadJobs>(&OnSchedulePostLoadJobs)) &&
+        return (IsHooked<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>() ||
+                HookBefore<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>(&OnSchedulePostLoadJobs)) &&
                (IsHooked<Raw::SoundBankManager::ReadSoundBanksJson>() ||
                 HookAfter<Raw::SoundBankManager::ReadSoundBanksJson>(&OnReadSoundBanksJson));
     }
 
     bool OnDeactivateHook() override
     {
-        return (!IsHooked<Raw::ResourceSerializer::SchedulePostLoadJobs>() ||
-                Unhook<Raw::ResourceSerializer::SchedulePostLoadJobs>()) &&
+        return (!IsHooked<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>() ||
+                Unhook<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>()) &&
                (!IsHooked<Raw::SoundBankManager::ReadSoundBanksJson>() ||
                 Unhook<Raw::SoundBankManager::ReadSoundBanksJson>());
     }
 
     inline static void OnSchedulePostLoadJobs(uint64_t a1, uint8_t a2, uint64_t a3, uint64_t a4,
-                                              Red::ResourceSerializer** aCaptures)
+                                              Red::BinaryLoaderAsyncContext** aCaptures)
     {
         auto* jobQueue = reinterpret_cast<Red::JobQueue*>(a3 - offsetof(Red::JobQueue, unk10));
         auto* serializer = *aCaptures;
 
         jobQueue->Dispatch([serializer](const Red::JobGroup& aJobGroup) {
-            if (!serializer->serializables.IsEmpty())
+            if (!serializer->result.roots.IsEmpty())
             {
-                for (const auto& serializable : serializer->serializables)
+                for (const auto& serializable : serializer->result.roots)
                 {
                     if (const auto& resource = Red::Cast<Red::CResource>(serializable))
                     {
