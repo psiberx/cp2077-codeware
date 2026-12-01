@@ -626,8 +626,6 @@ public:
 
         static_assert(std::is_base_of_v<Context, TClass>);
 
-        aFlags.b4 = 1; // Skip serialization in cooked mode
-
         const auto offset = reinterpret_cast<size_t>(&(reinterpret_cast<Context const volatile*>(0)->*AProperty));
 
         auto* type = ResolveType<Value>();
@@ -833,6 +831,28 @@ class ClassDescriptorDefaultImpl : public ClassDescriptor<TClass>
 
         std::memset(allocResult.memory, 0, allocResult.size);
         return allocResult.memory;
+    }
+};
+
+template<typename TClass>
+class ClassExtender : public ClassDescriptor<TClass>
+{
+public:
+    template<auto AProperty>
+    requires Detail::IsPropertyPtr<decltype(AProperty)>
+    CProperty* AddProperty(const char* aName, CProperty::Flags aFlags = {})
+    {
+        aFlags.notSerializable = 1;
+
+        return ClassDescriptor<TClass>::template AddProperty<AProperty>(aName, aFlags);
+    }
+
+    template<typename TProperty>
+    CProperty* AddProperty(uint32_t aOffset, const char* aName, CProperty::Flags aFlags = {})
+    {
+        aFlags.notSerializable = 1;
+
+        return ClassDescriptor<TClass>::template AddProperty<TProperty>(aOffset, aName, aFlags);
     }
 };
 
@@ -1205,7 +1225,7 @@ struct ClassDefinition
 template<typename TClass, Scope AScope>
 struct ClassExpansion
 {
-    using Descriptor = ClassDescriptor<TClass>;
+    using Descriptor = ClassExtender<TClass>;
     using Specialization = TypeInfoBuilder<AScope>;
 
     static inline void DescribeType()
