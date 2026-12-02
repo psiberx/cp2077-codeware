@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Core/Facades/Hook.hpp"
+#include "Red/JobQueue.hpp"
+#include "Red/FileSystem.hpp"
 
 namespace Red
 {
@@ -133,12 +135,12 @@ struct MemoryFileWriter : IFile
     DynArray<uint8_t>* buffer; // 20
     uint32_t position;         // 28
     uint32_t unk2C;            // 2C
-    CString fileName;          // 30
+    CString debugName;         // 30
 };
 RED4EXT_ASSERT_SIZE(MemoryFileWriter, 0x50);
 RED4EXT_ASSERT_OFFSET(MemoryFileWriter, buffer, 0x20);
 RED4EXT_ASSERT_OFFSET(MemoryFileWriter, position, 0x28);
-RED4EXT_ASSERT_OFFSET(MemoryFileWriter, fileName, 0x30);
+RED4EXT_ASSERT_OFFSET(MemoryFileWriter, debugName, 0x30);
 
 struct MemoryFileReader : IFile
 {
@@ -379,16 +381,6 @@ RED4EXT_ASSERT_OFFSET(StructureMapper, context, 0x68);
 RED4EXT_ASSERT_OFFSET(StructureMapper, importMap, 0x130);
 RED4EXT_ASSERT_OFFSET(StructureMapper, results, 0x160);
 
-struct RawDiskPosition
-{
-    uint32_t handle; // 00
-    uint32_t unk04;  // 04
-    uint64_t offset; // 08
-};
-RED4EXT_ASSERT_SIZE(RawDiskPosition, 0x10);
-RED4EXT_ASSERT_OFFSET(RawDiskPosition, handle, 0x0);
-RED4EXT_ASSERT_OFFSET(RawDiskPosition, offset, 0x8);
-
 struct LoadingContext
 {
     struct Flags
@@ -432,64 +424,17 @@ RED4EXT_ASSERT_OFFSET(LoadingContext, flags, 0x58);
 
 struct LoadingResult
 {
-    enum class Status : int32_t
-    {
-        Cancelled = -2,
-        Failed = -1,
-        OK = 0,
-        InProgress = 1,
-    };
-
     LoadingResult();
 
     DynArray<Handle<ISerializable>> roots;   // 00
     DynArray<Handle<ISerializable>> objects; // 10
-    Status status;                           // 20
+    EAsyncResult status;                     // 20
     uint32_t unk2C;                          // 2C
 };
 RED4EXT_ASSERT_SIZE(LoadingResult, 0x28);
 RED4EXT_ASSERT_OFFSET(LoadingResult, roots, 0x0);
 RED4EXT_ASSERT_OFFSET(LoadingResult, objects, 0x10);
 RED4EXT_ASSERT_OFFSET(LoadingResult, status, 0x20);
-
-struct JobCompletionDeferral
-{
-    const char* unk00; // 00
-    void* unk08;       // 08
-    JobHandle handle;  // 10
-    uint32_t finished; // 18
-    uint32_t unk1C;    // 1C
-};
-RED4EXT_ASSERT_SIZE(JobCompletionDeferral, 0x20);
-RED4EXT_ASSERT_OFFSET(JobCompletionDeferral, handle, 0x10);
-RED4EXT_ASSERT_OFFSET(JobCompletionDeferral, finished, 0x18);
-
-struct AsyncSourceBlobView
-{
-    void* viewData;             // 00
-    uint32_t viewSize;          // 08
-    uint8_t unk0C[0x20 - 0x0C]; // 0C
-};
-RED4EXT_ASSERT_SIZE(AsyncSourceBlobView, 0x20);
-RED4EXT_ASSERT_OFFSET(AsyncSourceBlobView, viewData, 0x0);
-RED4EXT_ASSERT_OFFSET(AsyncSourceBlobView, viewSize, 0x8);
-RED4EXT_ASSERT_OFFSET(AsyncSourceBlobView, unk0C, 0xC);
-
-struct AsyncSourceReadBuffer
-{
-    SharedPtr<RawBuffer> data;  // 00
-    uint64_t position;          // 10
-    AsyncSourceBlobView view;   // 18
-    uint8_t unk38[0x48 - 0x38]; // 24
-};
-RED4EXT_ASSERT_SIZE(AsyncSourceReadBuffer, 0x48);
-RED4EXT_ASSERT_OFFSET(AsyncSourceReadBuffer, data, 0x0);
-RED4EXT_ASSERT_OFFSET(AsyncSourceReadBuffer, position, 0x10);
-RED4EXT_ASSERT_OFFSET(AsyncSourceReadBuffer, view, 0x18);
-RED4EXT_ASSERT_OFFSET(AsyncSourceReadBuffer, unk38, 0x38);
-
-struct IOContext;
-struct IAsyncSource;
 
 struct RuntimeTables : IMapper
 {
@@ -605,7 +550,7 @@ struct BinaryLoaderAsyncContext
     RuntimeTables runtimeTables;      // B0
     SharedPtr<IOContext> ioContext;   // 190
     SharedPtr<IAsyncSource> source;   // 1A0
-    AsyncSourceBlobView blobView;     // 1B0
+    AsyncSourceReadSizes readSizes;   // 1B0
     LoadingContext loadingContext;    // 1D0
     LoadingResult result;             // 230
     SharedPtr<ResourceToken<>> token; // 258
@@ -620,7 +565,7 @@ RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, decompressBuffer, 0x90);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, runtimeTables, 0xB0);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, ioContext, 0x190);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, source, 0x1A0);
-RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, blobView, 0x1B0);
+RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, readSizes, 0x1B0);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, loadingContext, 0x1D0);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, result, 0x230);
 RED4EXT_ASSERT_OFFSET(BinaryLoaderAsyncContext, token, 0x258);
@@ -922,7 +867,7 @@ inline LoadingContext::LoadingContext()
 inline LoadingResult::LoadingResult()
     : roots(Memory::EngineAllocator::Get())
     , objects(Memory::EngineAllocator::Get())
-    , status(Status::InProgress)
+    , status(EAsyncResult::InProgress)
     , unk2C(0)
 {
 }
@@ -1025,7 +970,7 @@ inline void MemoryFileWriter::ClearError()
 
 inline const char* MemoryFileWriter::GetFileNameForDebug() const
 {
-    return fileName.c_str();
+    return debugName.c_str();
 }
 
 inline MemoryFileReader::MemoryFileReader(const uint8_t* aBuffer, uint32_t aSize, uint64_t aOffset)

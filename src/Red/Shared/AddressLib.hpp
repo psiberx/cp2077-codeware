@@ -465,6 +465,12 @@ constexpr uint32_t StructureMapper_MapResourceDeferredReference = 1505960539; //
 constexpr uint32_t StructureMapper_MapResourceReference = 1221664570; // serialization::StructureMapper::MapResourceReference
 constexpr uint32_t StructureMapper_MapType = 1639716971; // serialization::StructureMapper::MapType
 constexpr uint32_t StructureMapper_dtor = 1173360434; // serialization::StructureMapper::~StructureMapper
+
+constexpr uint32_t AsyncIO_Instance = 2124810438; // GAsyncIO
+constexpr uint32_t AsyncIO_GetFileSize = 3535014798; // io::AsyncIO::GetFileSize
+constexpr uint32_t AsyncIO_BeginRead = 1869289614; // io::AsyncIO::BeginRead
+constexpr uint32_t AsyncIO_FinishAsyncRead = 1167012136;
+constexpr uint32_t AsyncIO_ReadFileInline = 2239638506; // serialization::helper::ReadFileInline
 }
 
 // clang-format on
