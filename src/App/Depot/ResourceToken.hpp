@@ -53,10 +53,17 @@ struct ResourceTokenWrapper : Red::IScriptable
         if (auto tokenHandle = Red::ToHandle(this))
         {
             m_token->OnLoaded([tokenHandle = std::move(tokenHandle),
-                               weakListener = Red::WeakHandle(aListener), aCallback](auto&) {
-                if (auto listener = weakListener.Lock())
+                               weakListener = Red::ToWeakHandle(aListener), aCallback](auto&) {
+                if (weakListener.instance)
                 {
-                    Red::CallVirtual(listener, aCallback, tokenHandle);
+                    if (const auto listener = weakListener.Lock())
+                    {
+                        Red::CallVirtual(listener, aCallback, tokenHandle);
+                    }
+                }
+                else
+                {
+                    Red::CallGlobal(aCallback, tokenHandle);
                 }
             });
         }
