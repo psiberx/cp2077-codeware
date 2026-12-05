@@ -472,6 +472,19 @@ constexpr uint32_t AsyncIO_GetFileSize = 3535014798; // io::AsyncIO::GetFileSize
 constexpr uint32_t AsyncIO_BeginRead = 1869289614; // io::AsyncIO::BeginRead
 constexpr uint32_t AsyncIO_FinishAsyncRead = 1167012136;
 constexpr uint32_t AsyncIO_ReadFileInline = 2239638506; // serialization::helper::ReadFileInline
+
+constexpr uint32_t PackageBuilder_AppendPackage = 1080759159; // red::PackageBuilder::AppendPackage
+constexpr uint32_t PackageBuilder_BuildPackage = 1573789409; // red::PackageBuilder::BuildPackage
+constexpr uint32_t PackageBuilder_Initialize = 1944983789; // red::PackageBuilder::Initialize
+constexpr uint32_t PackageBuilder_OverrideObject = 1120868308; // red::PackageBuilder::OverrideObject
+constexpr uint32_t PackageBuilder_ReadObject = 1848318028; // red::PackageBuilder::ReadObject
+constexpr uint32_t PackageBuilder_ReadRootObject = 3819313648; // red::PackageBuilder::ReadRootObject
+constexpr uint32_t PackageBuilder_WriteObject = 2241205528; // red::PackageBuilder::WriteObject
+constexpr uint32_t PackageBuilder_WriteObjectWithDefault = 3705083463; // red::PackageBuilder::WriteObject
+constexpr uint32_t PackageBuilder_ctor = 2676296231; // red::PackageBuilder::PackageBuilder
+constexpr uint32_t PackageBuilder_dtor = 2678131240; // red::PackageBuilder::~PackageBuilder
+constexpr uint32_t PackageLayoutSaver_WriteLayout = 1754602396; // red::PackageLayoutSaver::WriteLayout
+constexpr uint32_t PackageStream_Write = 681840083; // red::PackageStream::Write
 }
 
 // clang-format on
