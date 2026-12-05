@@ -6,7 +6,7 @@
 #include "App/Depot/SoundBanksJson.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Red/AudioSystem.hpp"
-#include "Red/Serialization.hpp"
+#include "Red/Shared/Serialization.hpp"
 
 namespace App
 {

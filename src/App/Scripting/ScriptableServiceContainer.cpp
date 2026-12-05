@@ -1,5 +1,5 @@
 #include "ScriptableServiceContainer.hpp"
-#include "Red/Serialization.hpp"
+#include "Red/Shared/Serialization.hpp"
 
 App::ScriptableServiceContainer::ScriptableServiceContainer(const std::filesystem::path& aStateDir)
     : m_stateFilePath((aStateDir / Red::GetTypeNameStr<ScriptableServiceContainer>().data()).replace_extension(".dat"))

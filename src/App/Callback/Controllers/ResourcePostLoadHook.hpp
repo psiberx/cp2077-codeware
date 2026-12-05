@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/ResourceEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Serialization.hpp"
+#include "Red/Shared/Serialization.hpp"
 
 namespace App
 {

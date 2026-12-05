@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Core/Facades/Hook.hpp"
-#include "Red/JobQueue.hpp"
-#include "Red/FileSystem.hpp"
+#include "Red/Shared/FileSystem.hpp"
+#include "Red/Shared/JobQueue.hpp"
 
 namespace Red
 {
@@ -85,7 +85,6 @@ struct IFile
     static constexpr uint32_t ReaderFlag = 1 << 1;
     static constexpr uint32_t MemoryFlag = 1 << 4;
     static constexpr uint32_t CookingFlag = 1 << 9;
-    static constexpr uint32_t MappingFlag = 1 << 10;
     static constexpr uint32_t DeepCopyFlag = 1 << 12;
     static constexpr uint32_t ErrorFlag = 1 << 19;
 
@@ -789,6 +788,15 @@ constexpr auto WriteBuffers = Core::RawFunc<
                           uint64_t aPosition)>();
 }
 
+namespace Raw::RuntimeTables
+{
+constexpr auto LoadExports = Core::RawFunc<
+    /* addr = */ Red::AddressLib::RuntimeTables_LoadExports,
+    /* type = */ void (*)(Red::RuntimeTables* aRuntimeTables, uint64_t a2, Red::IFile& aFile, Red::JobHandle& aJob,
+                          Red::LoadingContext& aContext, Red::FileTables& aFileTables, Red::LoadingResult& aResult,
+                          Red::AsyncSourceReadBuffer& aReadBuffer)>();
+}
+
 namespace Raw::LoadingContext
 {
 constexpr auto Construct = Core::RawFunc<
@@ -798,10 +806,15 @@ constexpr auto Construct = Core::RawFunc<
 
 namespace Raw::BinaryLoader
 {
+constexpr auto LoadAsyncWithCallback = Core::RawFunc<
+    /* addr = */ Red::AddressLib::BinaryLoader_LoadAsyncWithCallback,
+    /* type = */ void (*)(void* aLoader, Red::IAsyncSourcePtr& aSource, Red::LoadingContext& aContext,
+                          Red::LoaderCallbackContext& aCallback, Red::JobCompletionDeferral&& aDeferral)>();
+
 constexpr auto LoadFromMemory = Core::RawFunc<
     /* addr = */ Red::AddressLib::BinaryLoader_LoadFromMemory,
     /* type = */ bool (*)(void* aLoader, void* aBuffer, uint32_t aSize,
-                          Red::LoadingContext* aContext, Red::LoadingResult* aResult, bool aWait)>();
+                          Red::LoadingContext& aContext, Red::LoadingResult& aResult, bool aWait)>();
 }
 
 namespace Raw::DeferredDataBuffer
@@ -907,7 +920,7 @@ inline bool IFile::IsCooking() const
 
 inline bool IFile::IsMapping() const
 {
-    return flags & MappingFlag;
+    return mapper != nullptr;
 }
 
 inline bool IFile::IsDeepCopy() const
@@ -1194,7 +1207,7 @@ inline bool ResourceSerializer::ReadFromBuffer(Handle<T>& aObject, void* aBuffer
     LoadingContext context;
     LoadingResult result;
 
-    auto success = Raw::BinaryLoader::LoadFromMemory(nullptr, aBuffer, aSize, &context, &result, true);
+    auto success = Raw::BinaryLoader::LoadFromMemory(nullptr, aBuffer, aSize, context, result, true);
 
     if (success && !result.roots.IsEmpty())
     {

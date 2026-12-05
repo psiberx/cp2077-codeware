@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/FileSystem.hpp"
+#include "Red/Shared/FileSystem.hpp"
 
 namespace Raw::ResourceDepot
 {
@@ -21,7 +21,7 @@ constexpr auto RequestResource = Core::RawFunc<
     /* type = */ void* (*)(Red::ResourceDepot* aDepot,
                            Red::IAsyncSourcePtr& aOut,
                            Red::ResourcePath aPath,
-                           const Red::RawDiskPosition& aArchive)>{};
+                           Red::RawDiskPosition& aArchive)>{};
 
 constexpr auto CheckResource = Core::RawFunc<
     /* addr = */ Red::AddressLib::ResourceDepot_CheckResource,

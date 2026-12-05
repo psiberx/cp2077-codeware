@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Red/Common.hpp"
-
 namespace Red
 {
 using FileHandle = uint32_t;

@@ -1,30 +1,16 @@
 #pragma once
 
-#include "Red/JobQueue.hpp"
+#include "Red/Shared/JobQueue.hpp"
 
 namespace Red
 {
-struct PackageStream
-{
-    virtual ~PackageStream() = default;                                          // 00
-    virtual uint64_t OnRead(void* aData, uint64_t aSize, uint64_t aOffset) = 0;  // 08
-    virtual uint64_t OnWrite(void* aData, uint64_t aSize, uint64_t aOffset) = 0; // 10
-    virtual uint64_t OnSeek(uint64_t aOffset) = 0;                               // 18
-
-    uint64_t Write(void* aData, uint64_t aSize);
-
-    uint64_t position{}; // 08
-};
-RED4EXT_ASSERT_SIZE(PackageStream, 0x10);
-RED4EXT_ASSERT_OFFSET(PackageStream, position, 0x8);
-
 struct PackageLayoutSaver
 {
     virtual ~PackageLayoutSaver() = default;                    // 00
     virtual void OnWriteUserLayout(PackageStream& aStream) = 0; // 08
     virtual uint32_t OnGetUserLayoutSize() = 0;                 // 10
 
-    void WriteLayout(const PackageHeader& aPackage, PackageStream& aStream);
+    void WriteLayout(const Package& aPackage, PackageStream& aStream);
 };
 RED4EXT_ASSERT_SIZE(PackageLayoutSaver, 0x8);
 
@@ -57,7 +43,7 @@ using ObjectPackageSaver = EntityLayoutSaver;
 
 struct CompiledPackage
 {
-    PackageHeader package;                     // 00
+    Package package;                           // 00
     RawBuffer buffer;                          // 58
     UniquePtr<JobCompletionDeferral> deferral; // 78
 };
@@ -95,7 +81,7 @@ struct PackageBuilder
 
     void Initialize(const PackageBuilderParameter& aParams = {});
 
-    void AppendPackage(const PackageHeader& aPackage);
+    void AppendPackage(const Package& aPackage);
 
     uint32_t WriteObject(ISerializable* aObject);
     uint32_t WriteObject(ISerializable* aObject, void* aDefault);
@@ -138,7 +124,7 @@ namespace Raw::PackageLayoutSaver
 {
 constexpr auto WriteLayout = Core::RawFunc<
     /* addr = */ Red::AddressLib::PackageLayoutSaver_WriteLayout,
-    /* type = */ void (*)(Red::PackageLayoutSaver* aSaver, const Red::PackageHeader* aPackage,
+    /* type = */ void (*)(Red::PackageLayoutSaver* aSaver, const Red::Package* aPackage,
                           Red::PackageStream* aStream)>();
 }
 
@@ -158,7 +144,7 @@ constexpr auto Initialize = Core::RawFunc<
 
 constexpr auto AppendPackage = Core::RawFunc<
     /* addr = */ Red::AddressLib::PackageBuilder_AppendPackage,
-    /* type = */ void (*)(Red::PackageBuilder* aBuilder, const Red::PackageHeader& aPackage)>();
+    /* type = */ void (*)(Red::PackageBuilder* aBuilder, const Red::Package& aPackage)>();
 
 constexpr auto WriteObject = Core::RawFunc<
     /* addr = */ Red::AddressLib::PackageBuilder_WriteObject,
@@ -189,12 +175,7 @@ constexpr auto BuildPackage = Core::RawFunc<
 
 namespace Red
 {
-inline uint64_t PackageStream::Write(void* aData, uint64_t aSize)
-{
-    return Raw::PackageStream::StreamWrite(this, aData, aSize);
-}
-
-inline void PackageLayoutSaver::WriteLayout(const PackageHeader& aPackage, PackageStream& aStream)
+inline void PackageLayoutSaver::WriteLayout(const Package& aPackage, PackageStream& aStream)
 {
     Raw::PackageLayoutSaver::WriteLayout(this, &aPackage, &aStream);
 }
@@ -263,7 +244,7 @@ inline void PackageBuilder::Initialize(const PackageBuilderParameter& aParams)
     Raw::PackageBuilder::Initialize(this, aParams);
 }
 
-inline void PackageBuilder::AppendPackage(const PackageHeader& aPackage)
+inline void PackageBuilder::AppendPackage(const Package& aPackage)
 {
     Raw::PackageBuilder::AppendPackage(this, aPackage);
 }
