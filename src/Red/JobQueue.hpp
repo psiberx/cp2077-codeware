@@ -4,6 +4,10 @@ namespace Red
 {
 struct JobCompletionDeferral
 {
+    using AllocatorType = Memory::EngineAllocator;
+
+    ~JobCompletionDeferral();
+
     const char* unk00; // 00
     void* unk08;       // 08
     JobHandle handle;  // 10
@@ -20,4 +24,19 @@ namespace Raw::JobHandle
 constexpr auto Wait = Core::RawFunc<
     /* addr = */ Red::AddressLib::JobHandle_Wait,
     /* type = */ bool (*)(Red::JobHandle& aJob)>();
+}
+
+namespace Raw::JobCompletionDeferral
+{
+constexpr auto TryFinish = Core::RawFunc<
+    /* addr = */ Red::AddressLib::JobCompletionDeferral_TryFinish,
+    /* type = */ bool (*)(Red::JobCompletionDeferral* aDeferral)>();
+}
+
+namespace Red
+{
+inline JobCompletionDeferral::~JobCompletionDeferral()
+{
+    Raw::JobCompletionDeferral::TryFinish(this);
+}
 }

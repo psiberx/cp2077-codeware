@@ -226,6 +226,7 @@ constexpr uint32_t ItemFactoryAppearanceChangeRequest_LoadTemplate = 1291460507;
 constexpr uint32_t ItemFactoryRequest_LoadAppearance = 3659799256;
 
 constexpr uint32_t JobHandle_Wait = 1576079097;
+constexpr uint32_t JobCompletionDeferral_TryFinish = 4221178598; // job::CompletionDeferral::TryFinishDeferral
 
 constexpr uint32_t JournalManager_LoadJournal = 1964512489;
 constexpr uint32_t JournalManager_TrackQuest = 3274382593;
