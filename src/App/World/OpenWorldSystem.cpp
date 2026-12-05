@@ -1,10 +1,9 @@
 #include "OpenWorldSystem.hpp"
 #include "Core/Facades/Container.hpp"
-#include "Core/Facades/Log.hpp"
 #include "Red/CommunitySystem.hpp"
 #include "Red/JournalManager.hpp"
 #include "Red/MappinSystem.hpp"
-#include "Red/NodeRef.hpp"
+#include "Red/Shared/NodeRef.hpp"
 #include "Red/TweakDB.hpp"
 
 void App::OpenWorldSystem::OnWorldAttached(Red::world::RuntimeScene*)

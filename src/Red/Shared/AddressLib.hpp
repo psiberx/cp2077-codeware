@@ -256,6 +256,7 @@ constexpr uint32_t MorphTargetManager_ApplyMorphTarget = 633871992;
 constexpr uint32_t MorphTargetMesh_PostLoad = 1523127443;
 
 constexpr uint32_t NodeRef_Create = 3491172781;
+constexpr uint32_t NodeRef_Resolve = 4243265158;
 
 constexpr uint32_t ObjectSerializer_Prepare = 1944983789;
 constexpr uint32_t ObjectSerializer_ReadFromStrean = 125247621;

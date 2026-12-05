@@ -2,7 +2,7 @@
 #include "App/World/CommunityWrapper.hpp"
 #include "Core/Facades/Container.hpp"
 #include "Red/CommunitySystem.hpp"
-#include "Red/NodeRef.hpp"
+#include "Red/Shared/NodeRef.hpp"
 #include "Red/StreamingWorld.hpp"
 
 void App::WorldStateSystem::OnWorldAttached(Red::world::RuntimeScene*)

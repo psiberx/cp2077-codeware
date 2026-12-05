@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/NodeRef.hpp"
+#include "Red/Shared/NodeRef.hpp"
 
 namespace App
 {

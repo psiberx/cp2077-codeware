@@ -2,7 +2,7 @@
 #include "App/Device/ResetSecuritySystemNetwork.hpp"
 #include "App/Quest/QuestPhaseGraphBuilder.hpp"
 #include "App/World/DistrictResolver.hpp"
-#include "Red/NodeRef.hpp"
+#include "Red/Shared/NodeRef.hpp"
 #include "Red/TweakDB.hpp"
 
 namespace
