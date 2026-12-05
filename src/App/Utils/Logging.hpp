@@ -2,12 +2,12 @@
 
 namespace App
 {
-void Print(const Red::ScriptRef<Red::CString>& aText)
+inline void Print(const Red::ScriptRef<Red::CString>& aText)
 {
     Red::Log::Channel("DEBUG", *aText.ref);
 }
 
-void ModLog(Red::CName aMod, const Red::ScriptRef<Red::CString>& aText)
+inline void ModLog(Red::CName aMod, const Red::ScriptRef<Red::CString>& aText)
 {
     Red::Log::Channel(aMod, *aText.ref);
 }

@@ -4,7 +4,7 @@
 
 namespace App
 {
-bool GameFileExists(const Red::ScriptRef<Red::CString>& aPath)
+inline bool GameFileExists(const Red::ScriptRef<Red::CString>& aPath)
 {
     if (aPath.ref->Length() == 0)
         return false;

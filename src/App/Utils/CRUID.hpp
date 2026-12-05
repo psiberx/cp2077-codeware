@@ -2,12 +2,12 @@
 
 namespace App
 {
-Red::CRUID HashToCRUID(uint64_t aValue)
+inline Red::CRUID HashToCRUID(uint64_t aValue)
 {
     return *reinterpret_cast<Red::CRUID*>(&aValue);
 }
 
-uint64_t CRUIDToHash(Red::CRUID aValue)
+inline uint64_t CRUIDToHash(Red::CRUID aValue)
 {
     return aValue.unk00;
 }

@@ -2,12 +2,12 @@
 
 namespace App
 {
-Red::CName HashToName(uint64_t aValue)
+inline Red::CName HashToName(uint64_t aValue)
 {
     return aValue;
 }
 
-uint64_t NameToHash(Red::CName aName)
+inline uint64_t NameToHash(Red::CName aName)
 {
     return aName;
 }

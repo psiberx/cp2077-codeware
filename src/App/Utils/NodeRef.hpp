@@ -4,7 +4,7 @@
 
 namespace App
 {
-Red::NodeRef CreateNodeRef(Red::ScriptRef<Red::CString>& aReference)
+inline Red::NodeRef CreateNodeRef(Red::ScriptRef<Red::CString>& aReference)
 {
     Red::NodeRef nodeRef{};
     Red::StringView nodeRefStr{*aReference.ref};
@@ -13,12 +13,12 @@ Red::NodeRef CreateNodeRef(Red::ScriptRef<Red::CString>& aReference)
     return nodeRef;
 }
 
-Red::NodeRef HashToNodeRef(uint64_t aRef)
+inline Red::NodeRef HashToNodeRef(uint64_t aRef)
 {
     return aRef;
 }
 
-uint64_t NodeRefToHash(Red::NodeRef aRef)
+inline uint64_t NodeRefToHash(Red::NodeRef aRef)
 {
     return aRef;
 }

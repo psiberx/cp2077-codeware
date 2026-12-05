@@ -2,12 +2,12 @@
 
 namespace App
 {
-Red::LocalizationString CreateLocalizationString(const Red::CString& aValue)
+inline Red::LocalizationString CreateLocalizationString(const Red::CString& aValue)
 {
     return {0, aValue};
 }
 
-Red::CString ExtractLocalizationString(const Red::LocalizationString& aValue)
+inline Red::CString ExtractLocalizationString(const Red::LocalizationString& aValue)
 {
     return aValue.unk08;
 }
