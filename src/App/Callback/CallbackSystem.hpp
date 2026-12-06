@@ -20,7 +20,6 @@ public:
     static constexpr auto SessionResumeEventName = Red::CName("Session/Resume");
 
     CallbackSystem();
-    ~CallbackSystem() override;
 
     Red::Handle<CallbackSystemHandler> RegisterCallback(Red::CName aEvent,
                                                         const Red::Handle<Red::IScriptable>& aContext,
@@ -66,7 +65,7 @@ public:
         return true;
     }
 
-    static Red::Handle<CallbackSystem>& Get();
+    static Red::Handle<CallbackSystem> Get();
 
 protected:
     void OnWorldAttached(Red::world::RuntimeScene*) override;
@@ -113,8 +112,6 @@ protected:
     Core::Map<Red::CName, Core::SharedPtr<CallbackSystemController>> m_eventControllers;
     Core::Map<Red::CName, Red::CName> m_supportedEvents;
     Core::Map<Red::CName, Red::CName> m_eventMappings;
-
-    inline static Red::Handle<CallbackSystem> s_self;
 
     RTTI_IMPL_TYPEINFO(App::CallbackSystem);
     RTTI_IMPL_ALLOCATOR();

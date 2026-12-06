@@ -37,11 +37,6 @@ App::CallbackSystem::CallbackSystem()
     RegisterController<RawInputHook>();
 }
 
-App::CallbackSystem::~CallbackSystem()
-{
-    s_self.Reset();
-}
-
 void App::CallbackSystem::OnWorldAttached(Red::world::RuntimeScene*)
 {
     {
@@ -354,12 +349,8 @@ bool App::CallbackSystem::IsPreGame() const
     return m_pregame;
 }
 
-Red::Handle<App::CallbackSystem>& App::CallbackSystem::Get()
+Red::Handle<App::CallbackSystem> App::CallbackSystem::Get()
 {
-    if (!s_self)
-    {
-        s_self = Red::MakeHandle<CallbackSystem>();
-    }
-
-    return s_self;
+    static const auto s_instance = Red::MakeHandle<CallbackSystem>();
+    return s_instance;
 }
