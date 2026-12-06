@@ -1,10 +1,14 @@
 #include "ScriptableServiceContainer.hpp"
 #include "Red/Shared/Serialization.hpp"
 
-App::ScriptableServiceContainer::ScriptableServiceContainer(const std::filesystem::path& aStateDir)
-    : m_stateFilePath((aStateDir / Red::GetTypeNameStr<ScriptableServiceContainer>().data()).replace_extension(".dat"))
+App::ScriptableServiceContainer::ScriptableServiceContainer()
 {
-    LoadState();
+    if (!s_stateDir.empty())
+    {
+        constexpr auto fileName = Red::GetTypeNameStr<ScriptableServiceContainer>();
+        m_stateFilePath = (s_stateDir / fileName.data()).replace_extension(".dat");
+        LoadState();
+    }
 }
 
 void App::ScriptableServiceContainer::OnInitializeScripts()
@@ -74,9 +78,16 @@ void App::ScriptableServiceContainer::OnUninitialize()
 
 void App::ScriptableServiceContainer::LoadState()
 {
+    if (m_stateFilePath.empty())
+    {
+        return;
+    }
+
     std::error_code error;
     if (!std::filesystem::exists(m_stateFilePath, error))
+    {
         return;
+    }
 
     auto state = Red::MakeHandle<ScriptableServiceContainerState>();
 
@@ -104,6 +115,11 @@ void App::ScriptableServiceContainer::LoadState()
 
 void App::ScriptableServiceContainer::SaveState()
 {
+    if (m_stateFilePath.empty())
+    {
+        return;
+    }
+
     auto state = Red::MakeHandle<ScriptableServiceContainerState>();
 
     for (const auto& [_, service] : m_services)
@@ -127,23 +143,20 @@ Red::Handle<App::ScriptableService> App::ScriptableServiceContainer::GetService(
     auto it = m_services.find(aType);
 
     if (it == m_services.end())
+    {
         return {};
+    }
 
     return it.value();
 }
 
-Red::Handle<App::ScriptableServiceContainer>& App::ScriptableServiceContainer::Build(
-    const std::filesystem::path& aStateDir)
+void App::ScriptableServiceContainer::SetStateDir(const std::filesystem::path& aStateDir)
 {
-    if (!s_self)
-    {
-        s_self = Red::MakeHandle<ScriptableServiceContainer>(aStateDir);
-    }
-
-    return s_self;
+    s_stateDir = aStateDir;
 }
 
-Red::Handle<App::ScriptableServiceContainer>& App::ScriptableServiceContainer::Get()
+Red::Handle<App::ScriptableServiceContainer> App::ScriptableServiceContainer::Get()
 {
-    return s_self;
+    static const auto s_instance = Red::MakeHandle<ScriptableServiceContainer>();
+    return s_instance;
 }

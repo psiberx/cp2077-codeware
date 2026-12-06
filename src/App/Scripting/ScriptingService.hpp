@@ -33,7 +33,5 @@ protected:
     static void ScriptOpCodeCast(Red::IScriptable*, Red::CStackFrame* aFrame, void* aRet, Red::CBaseRTTIType*);
     static void GetScriptGameInstance(Red::IScriptable*, Red::CStackFrame* aFrame,
                                       Red::ScriptGameInstance* aRet, Red::CBaseRTTIType*);
-
-    inline static std::filesystem::path s_stateDir;
 };
 }

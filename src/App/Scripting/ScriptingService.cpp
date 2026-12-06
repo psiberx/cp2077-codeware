@@ -29,16 +29,17 @@ constexpr auto entLODDefinitionTypeName = Red::CName("entLODDefinition");
 
 App::ScriptingService::ScriptingService(const std::filesystem::path& aStateDir)
 {
-    s_stateDir = aStateDir;
-
     std::error_code error;
-    if (!std::filesystem::exists(s_stateDir, error))
+    if (!std::filesystem::exists(aStateDir, error))
     {
-        if (!std::filesystem::create_directories(s_stateDir, error))
+        if (!std::filesystem::create_directories(aStateDir, error))
         {
-            LogError("Cannot create directory \"{}\" for persistent data: {}.", s_stateDir.string(), error.message());
+            LogError("Cannot create directory \"{}\" for persistent data: {}.", aStateDir.string(), error.message());
+            return;
         }
     }
+
+    ScriptableServiceContainer::SetStateDir(aStateDir);
 }
 
 void App::ScriptingService::OnBootstrap()
@@ -57,14 +58,7 @@ void App::ScriptingService::OnInitializeScripts()
 {
     if (Red::CRTTISystem::Get()->GetFunction("InitializeScripts;"))
     {
-        if (!Red::CGameEngine::Get()->scriptsLoaded)
-        {
-            ScriptableServiceContainer::Build(s_stateDir)->OnInitializeScripts();
-        }
-        else
-        {
-            ScriptableServiceContainer::Get()->OnInitializeScripts();
-        }
+        ScriptableServiceContainer::Get()->OnInitializeScripts();
     }
 }
 

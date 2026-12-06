@@ -16,16 +16,15 @@ struct ScriptableServiceContainerState : Red::IScriptable
 struct ScriptableServiceContainer : Red::IGameSystem, Core::LoggingAgent
 {
 public:
-    ScriptableServiceContainer() = default;
-    ScriptableServiceContainer(const std::filesystem::path& aStateDir);
+    ScriptableServiceContainer();
 
     void OnInitializeScripts();
     void OnInitializeGameInstance();
 
     Red::Handle<ScriptableService> GetService(Red::CName aName);
 
-    static Red::Handle<ScriptableServiceContainer>& Build(const std::filesystem::path& aStateDir);
-    static Red::Handle<ScriptableServiceContainer>& Get();
+    static void SetStateDir(const std::filesystem::path& aStateDir);
+    static Red::Handle<ScriptableServiceContainer> Get();
 
 private:
     void OnBeforeWorldDetach(Red::world::RuntimeScene* aScene) override;
@@ -40,6 +39,7 @@ private:
     bool m_scriptsLoaded{false};
 
     inline static Red::Handle<ScriptableServiceContainer> s_self;
+    inline static std::filesystem::path s_stateDir;
 
     RTTI_IMPL_TYPEINFO(App::ScriptableServiceContainer);
     RTTI_IMPL_ALLOCATOR();
