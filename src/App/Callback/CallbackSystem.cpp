@@ -141,7 +141,16 @@ Red::Handle<App::CallbackSystemHandler> App::CallbackSystem::RegisterCallback(
 
     ActivateEvent(aEventName);
 
-    auto eventType = m_supportedEvents[aEventName];
+    Red::CName eventType;
+    {
+        std::shared_lock _(m_callbacksLock);
+        const auto& eventIt = m_supportedEvents.find(aEventName);
+        if (eventIt != m_supportedEvents.end())
+        {
+            eventType = eventIt.value();
+        }
+    }
+
     auto handler = Red::MakeHandle<CallbackSystemHandler>(eventType, aContext, aFunction);
     if (aSticky || (aFrame && aFrame->context && Red::IsInstanceOf<ScriptableService>(aFrame->context)))
     {
@@ -164,7 +173,16 @@ Red::Handle<App::CallbackSystemHandler> App::CallbackSystem::RegisterStaticCallb
 
     ActivateEvent(aEventName);
 
-    auto eventType = m_supportedEvents[aEventName];
+    Red::CName eventType;
+    {
+        std::shared_lock _(m_callbacksLock);
+        const auto& eventIt = m_supportedEvents.find(aEventName);
+        if (eventIt != m_supportedEvents.end())
+        {
+            eventType = eventIt.value();
+        }
+    }
+
     auto handler = Red::MakeHandle<CallbackSystemHandler>(eventType, aContext, aFunction);
     if (aSticky || (aFrame && aFrame->context && Red::IsInstanceOf<ScriptableService>(aFrame->context)))
     {
@@ -293,14 +311,21 @@ bool App::CallbackSystem::RegisterEvent(Red::CName aEventName, Red::Optional<Red
 {
     std::unique_lock _(m_callbacksLock);
 
-    if (m_supportedEvents[aEventName])
+    const auto& eventIt = m_supportedEvents.find(aEventName);
+    if (eventIt != m_supportedEvents.end() && eventIt.value())
+    {
         return false;
+    }
 
     if (!aEventType)
+    {
         aEventType = aEventName;
+    }
 
     if (!Red::GetClass(aEventType))
+    {
         return false;
+    }
 
     m_supportedEvents.insert_or_assign(aEventName, aEventType);
 
