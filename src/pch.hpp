@@ -28,6 +28,7 @@
 
 #include <RED4ext/JobQueue.hpp>
 #include <RED4ext/Package.hpp>
+#include <RED4ext/Rendering/RenderObject.hpp>
 #include <RED4ext/ResourceDepot.hpp>
 #include <RED4ext/ResourceLoader.hpp>
 #include <RED4ext/Scripting/Natives/GameTime.hpp>
@@ -39,9 +40,11 @@
 #include <RED4ext/Scripting/Natives/Generated/EInputKey.hpp>
 #include <RED4ext/Scripting/Natives/Generated/EngineTime.hpp>
 #include <RED4ext/Scripting/Natives/Generated/IAreaSettings.hpp>
+#include <RED4ext/Scripting/Natives/Generated/IDynamicTextureGenerator.hpp>
 #include <RED4ext/Scripting/Natives/Generated/IRenderResourceBlob.hpp>
 #include <RED4ext/Scripting/Natives/Generated/MorphTargetMesh.hpp>
 #include <RED4ext/Scripting/Natives/Generated/Quaternion.hpp>
+#include <RED4ext/Scripting/Natives/Generated/STextureGroupSetup.hpp>
 #include <RED4ext/Scripting/Natives/Generated/Transform.hpp>
 #include <RED4ext/Scripting/Natives/Generated/Vector4.hpp>
 #include <RED4ext/Scripting/Natives/Generated/appearance/AppearanceDefinition.hpp>
@@ -136,6 +139,7 @@
 #include <RED4ext/Scripting/Natives/Generated/ink/PropertyManager.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/SpawningProcessor.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/StyleResourceWrapper.hpp>
+#include <RED4ext/Scripting/Natives/Generated/ink/TextureAtlas.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/UserData.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/VirtualWindow.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/Widget.hpp>
@@ -243,6 +247,7 @@
 #include <RED4ext/Scripting/Natives/Generated/world/WeatherStateTransition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/ui/WorldLayerWidget.hpp>
 #include <RED4ext/Scripting/Natives/ScriptGameInstance.hpp>
+#include <RED4ext/SpinLock.hpp>
 #include <RED4ext/StringView.hpp>
 #include <RED4ext/SystemUpdate.hpp>
 

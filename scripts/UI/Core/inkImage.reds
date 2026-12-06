@@ -1,4 +1,10 @@
 @addMethod(inkImage)
+public native func SetDynamicTexture(texture: ref<DynamicTexture>)
+
+@addMethod(inkImage)
+public native func SetDynamicAtlas(atlas: ref<inkTextureAtlas>)
+
+@addMethod(inkImage)
 public func UsesNineSliceScale() -> Bool {
     return this.useNineSliceScale;
 }

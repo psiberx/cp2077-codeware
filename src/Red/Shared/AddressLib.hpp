@@ -166,6 +166,12 @@ constexpr uint32_t ImpostorComponent_OnAttach = 4002093843;
 
 constexpr uint32_t InkDrawArea_GetBoundingRect = 446829303;
 
+constexpr uint32_t InkImageWidget_SetDynamicAtlas = 1385437203; // ink::ImageWidget::SetAtlas
+constexpr uint32_t InkImageWidget_SetDynamicTexture = 736107298; // ink::ImageWidget::SetDynamicTexture
+
+constexpr uint32_t InkTextureAtlas_AddPart = 23859798; // ink::TextureAtlas::AddPart
+constexpr uint32_t InkTextureAtlas_CreateFromDynamicTexture = 2942120228;
+
 constexpr uint32_t InkLayer_AttachLibraryInstance = 2019635589;
 constexpr uint32_t InkLayer_AttachWidgetTree = 2050958960;
 constexpr uint32_t InkLayer_RegisterListener = 4792499;
@@ -415,6 +421,10 @@ constexpr uint32_t WorldNodeInstance_Attach = 3515291207;
 constexpr uint32_t WorldNodeInstance_Detach = 3473806907;
 constexpr uint32_t WorldNodeInstance_Initialize = 624308217;
 constexpr uint32_t WorldNodeInstance_SetVisibility = 2290487415;
+
+constexpr uint32_t RawFileReader_Create = 3990695694; // fs::RawFileReader::Create
+constexpr uint32_t BaseImageLoader_Load = 4201327110; // img::BaseImageLoader::Load
+constexpr uint32_t DynamicTexture_RecreateRenderResource = 312611721; // DynamicTexture::RecreateRenderResource_Safe
 
 constexpr uint32_t BinaryLoaderAsyncContext_BuildDeserializationJobChain = 2615093182; // serialization::helper::BuildDeserializationJobChain
 constexpr uint32_t BinaryLoaderAsyncContext_ExecutePostLoad = 3892979844;

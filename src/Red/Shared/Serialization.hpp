@@ -153,14 +153,26 @@ struct MemoryFileReader : IFile
     void ClearError() override;                           // 38
     const char* GetFileNameForDebug() const override;     // 40
 
-    const uint8_t* data;        // 20
-    uint32_t size;     // 28
-    uint64_t position; // 30
+    const uint8_t* data; // 20
+    uint32_t size;       // 28
+    uint64_t position;   // 30
 };
 RED4EXT_ASSERT_SIZE(MemoryFileReader, 0x38);
 RED4EXT_ASSERT_OFFSET(MemoryFileReader, data, 0x20);
 RED4EXT_ASSERT_OFFSET(MemoryFileReader, size, 0x28);
 RED4EXT_ASSERT_OFFSET(MemoryFileReader, position, 0x30);
+
+struct RawFileReader : IFile
+{
+    static UniquePtr<RawFileReader> Create(const CString& aPath);
+
+    HANDLE handle;              // 20
+    uint8_t flag;               // 28
+    uint8_t unk29[0x30 - 0x29]; // 29
+    CString path;               // 30
+};
+RED4EXT_ASSERT_SIZE(RawFileReader, 0x50);
+RED4EXT_ASSERT_OFFSET(RawFileReader, path, 0x30);
 
 struct FileTables
 {
@@ -649,6 +661,13 @@ struct ObjectSerializer
 };
 }
 
+namespace Raw::RawFileReader
+{
+constexpr auto Create = Core::RawFunc<
+    /* addr = */ Red::AddressLib::RawFileReader_Create,
+    /* type = */ void* (*)(Red::UniquePtr<Red::RawFileReader>& aOut, const Red::CString& aPath)>();
+}
+
 namespace Raw::BinaryLoaderAsyncContext
 {
 constexpr auto Construct = Core::RawFunc<
@@ -1040,6 +1059,13 @@ inline void MemoryFileReader::ClearError()
 inline const char* MemoryFileReader::GetFileNameForDebug() const
 {
     return "";
+}
+
+inline UniquePtr<RawFileReader> RawFileReader::Create(const CString& aPath)
+{
+    UniquePtr<RawFileReader> reader;
+    Raw::RawFileReader::Create(reader, aPath);
+    return reader;
 }
 
 inline FileTables::FileTables()
