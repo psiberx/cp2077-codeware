@@ -10,19 +10,19 @@ struct Image
 
     ~Image();
 
-    void* pixels;        // 00
-    uint32_t pixelPitch; // 08
-    uint32_t rowPitch;   // 0C
-    uint32_t slicePitch; // 10
-    uint32_t unk14;      // 14
-    uint8_t unk18;       // 18
-    uint8_t unk19;       // 19
-    uint16_t channels;   // 1A
-    uint16_t width;      // 1C
-    uint16_t height;     // 1E
-    uint16_t depth;      // 20
-    float unk24;         // 24
-    void* userData;      // 28
+    void* pixels;          // 00
+    uint32_t pixelPitch;   // 08
+    uint32_t rowPitch;     // 0C
+    uint32_t slicePitch;   // 10
+    uint32_t rowAlignment; // 14
+    uint8_t unk18;         // 18
+    uint8_t unk19;         // 19
+    uint16_t channels;     // 1A
+    uint16_t width;        // 1C
+    uint16_t height;       // 1E
+    uint16_t depth;        // 20
+    float unk24;           // 24
+    void* userData;        // 28
 };
 RED4EXT_ASSERT_SIZE(Image, 0x30);
 
@@ -153,10 +153,10 @@ inline Handle<CBitmapTexture> CreateBitmapTextureFromPNG(const CString& aPath)
     header->textureInfo.type = GpuWrapApi::eTextureType::TEXTYPE_2D;
     header->textureInfo.textureDataSize = image->slicePitch;
     header->textureInfo.sliceSize = image->slicePitch;
-    header->textureInfo.dataAlignment = 1;
+    header->textureInfo.dataAlignment = 8;
     header->textureInfo.sliceCount = 1;
     header->textureInfo.mipCount = 1;
-    header->flags = 0;
+    header->flags = 1; // CRenderTextureBase::LoadFromRenderTextureBlob rejects blobs without flag
     header->formatOverride = GpuWrapApi::eTextureFormat::TEXFMT_NULL;
 
     rendRenderTextureBlobMipMapInfo mipInfo{};
@@ -170,8 +170,10 @@ inline Handle<CBitmapTexture> CreateBitmapTextureFromPNG(const CString& aPath)
     dataBuffer.buffer.data = image->pixels;
     dataBuffer.buffer.size = image->slicePitch;
     Raw::DeferredDataBuffer::SetContentDirect(&blob->textureData, dataBuffer);
+    blob->textureData.state = DeferredDataBufferState::Loaded;
 
     auto texture = MakeScriptedHandle<CBitmapTexture>();
+    texture->cookingPlatform = ECookingPlatform::PLATFORM_PC;
     texture->width = image->width;
     texture->height = image->height;
     texture->depth = 1;
@@ -182,8 +184,6 @@ inline Handle<CBitmapTexture> CreateBitmapTextureFromPNG(const CString& aPath)
     texture->setup.hasMipchain = false;
     texture->setup.isGamma = true;
     texture->renderTextureResource.renderResourceBlobPC = blob;
-
-    Raw::CBitmapTexture::CreateRenderResource(texture);
 
     return texture;
 }
