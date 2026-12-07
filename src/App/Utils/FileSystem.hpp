@@ -29,9 +29,14 @@ inline std::filesystem::path ResolveSandboxPath(const std::filesystem::path& aRo
     return target;
 }
 
+inline std::filesystem::path ResolveGamePath(const std::filesystem::path& aPath)
+{
+    return ResolveSandboxPath(Env::GameDir(), aPath);
+}
+
 inline bool GameFileExists(const Red::ScriptRef<Red::CString>& aPath)
 {
-    auto path = ResolveSandboxPath(Env::GameDir(), aPath.ref->c_str());
+    auto path = ResolveGamePath(aPath.ref->c_str());
 
     std::error_code error;
     return std::filesystem::exists(path, error);

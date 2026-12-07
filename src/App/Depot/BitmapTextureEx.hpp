@@ -1,5 +1,6 @@
 #pragma once
 
+#include "App/Utils/FileSystem.hpp"
 #include "Red/Shared/Image.hpp"
 
 namespace App
@@ -8,9 +9,14 @@ struct BitmapTextureEx : Red::CBitmapTexture
 {
     static Red::Handle<Red::CBitmapTexture> FromPNG(const Red::CString& aPath)
     {
-        // TODO: Sandboxing
+        const auto absolutePath = ResolveGamePath(aPath.c_str());
 
-        return Red::CreateBitmapTextureFromPNG(aPath);
+        if (absolutePath.empty())
+        {
+            return {};
+        }
+
+        return Red::CreateBitmapTextureFromPNG(absolutePath.string());
     }
 };
 }

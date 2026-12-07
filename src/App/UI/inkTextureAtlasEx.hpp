@@ -1,5 +1,6 @@
 #pragma once
 
+#include "App/Utils/FileSystem.hpp"
 #include "Red/InkCore.hpp"
 
 namespace App
@@ -8,9 +9,14 @@ struct inkTextureAtlasEx : Red::inkTextureAtlas
 {
     static Red::Handle<Red::inkTextureAtlas> FromPNG(const Red::CString& aPath)
     {
-        // TODO: Sandboxing
+        const auto absolutePath = ResolveGamePath(aPath.c_str());
 
-        return Red::CreateDynamicAtlasFromPNG(aPath);
+        if (absolutePath.empty())
+        {
+            return {};
+        }
+
+        return Red::CreateDynamicAtlasFromPNG(absolutePath.string());
     }
 };
 }
