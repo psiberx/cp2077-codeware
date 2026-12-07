@@ -47,3 +47,31 @@ constexpr auto ProcessCharacterEvent = Core::RawFunc<
     /* addr = */ Red::AddressLib::InkSystem_ProcessCharacterEvent,
     /* type = */ bool (*)(Red::InkSystem*, Red::EInputKey, Red::EInputAction)>();
 }
+
+namespace Red
+{
+inline InkSystem* InkSystem::Get()
+{
+    return Raw::inkSystem::Instance;
+}
+
+inline InkLayerManager* InkSystem::GetLayerManager()
+{
+    return layerManagers[0].instance;
+}
+
+inline DynArray<Handle<inkLayer>>& InkSystem::GetLayers()
+{
+    return layerManagers[0]->layers;
+}
+
+inline WeakHandle<inkISystemRequestsHandler>& InkSystem::GetSystemRequestsHandler()
+{
+    return requestsHandler;
+}
+
+inline inkISystemRequestsHandler* InkSystem::GetSystemRequestsHandlerPtr()
+{
+    return requestsHandler.instance;
+}
+}

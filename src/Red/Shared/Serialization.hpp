@@ -1389,7 +1389,7 @@ inline void ResourceSerializer::WriteDeferredDataBuffer(DeferredDataBuffer* aBuf
     uint16_t bufferIndex = 0;
     aStream->mapper->MapBuffer(bufferParam, bufferIndex);
 
-    aStream->Serialize(&bufferIndex, sizeof(uint16_t));
+    aStream->Serialize(&bufferIndex, sizeof(bufferIndex));
 }
 
 inline void ResourceSerializer::SetResourcePathResolver(ResourcePathResolver aResolver)

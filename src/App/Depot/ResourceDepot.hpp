@@ -9,9 +9,7 @@ struct ResourceDepot : Red::IScriptable
 {
     bool ArchiveExists(const Red::CString& aPath)
     {
-        const auto depot = Red::ResourceDepot::Get();
-
-        if (depot)
+        if (const auto depot = Red::ResourceDepot::Get())
         {
             for (const auto& archiveGroup : depot->groups)
             {
@@ -19,9 +17,11 @@ struct ResourceDepot : Red::IScriptable
                 {
                     for (const auto& archive : archiveGroup.archives)
                     {
-                        auto archivePath = std::filesystem::path(archive.path.c_str());
+                        const auto archivePath = std::filesystem::path(archive.path.c_str());
                         if (archivePath.filename() == aPath.c_str())
+                        {
                             return true;
+                        }
                     }
                 }
             }

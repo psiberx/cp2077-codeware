@@ -22,3 +22,4 @@ public func Cast(value: LocalizationString) -> String = ExtractLocalizationStrin
 public func Cast(value: String) -> LocalizationString = CreateLocalizationString(value)
 
 public func Cast(value: ResourceAsyncRef) -> ResRef = ResourceAsyncRef.GetPath(value)
+public func Cast(value: ResRef) -> ResourceAsyncRef = ResourceAsyncRef.FromPath(value)

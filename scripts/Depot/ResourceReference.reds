@@ -24,6 +24,12 @@ public native struct ResourceAsyncRef {
     public static native func GetHash(self: script_ref<ResourceAsyncRef>) -> Uint64
     public static native func IsEmpty(self: script_ref<ResourceAsyncRef>) -> Bool
     //public static native func ToString(self: script_ref<ResourceAsyncRef>) -> String
+
+    public static func FromPath(path: ResRef) -> ResourceAsyncRef {
+        let reference: ResourceAsyncRef;
+        ResourceAsyncRef.SetPath(reference, path);
+        return reference;
+    }
 }
 
 public func OperatorAssignMultiply(out res: ResourceRef, path: ResRef) {
