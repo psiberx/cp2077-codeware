@@ -1,5 +1,4 @@
 #include "Application.hpp"
-#include "App/Depot/SerializationService.hpp"
 #include "App/Entity/PersistencyService.hpp"
 #include "App/Environment.hpp"
 #include "App/Localization/LocalizationService.hpp"
@@ -8,6 +7,7 @@
 #include "App/Quest/QuestPhaseRegistry.hpp"
 #include "App/Scripting/ScriptingService.hpp"
 #include "App/Shared/ResourcePathRegistry.hpp"
+#include "App/Shared/SerializationService.hpp"
 #include "App/UI/WidgetBuildingService.hpp"
 #include "App/UI/WidgetInputService.hpp"
 #include "App/UI/WidgetSpawningService.hpp"
@@ -35,11 +35,12 @@ App::Application::Application(HMODULE aHandle, const RED4ext::v1::Sdk* aSdk)
         ->RegisterScripts(Env::ScriptsDir());
     Register<Support::RedLibProvider>();
 
+    Register<App::ResourcePathRegistry>(Env::KnownHashesPath());
+    Register<App::SerializationService>();
     Register<App::ScriptingService>(Env::PersistentDir());
     Register<App::SerializationService>();
     Register<App::LocalizationService>();
     Register<App::PersistencyService>();
-    Register<App::ResourcePathRegistry>(Env::KnownHashesPath());
     Register<App::QuestPhaseRegistry>();
     Register<App::OpenWorldTracker>();
     Register<App::WidgetBuildingService>();
