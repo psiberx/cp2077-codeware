@@ -17,6 +17,7 @@
 #include "App/Callback/Targets/InputTarget.hpp"
 #include "App/Callback/Targets/ResourceTarget.hpp"
 #include "App/Callback/Targets/StaticEntityTarget.hpp"
+#include "App/Depot/BitmapTextureEx.hpp"
 #include "App/Depot/CResourceEx.hpp"
 #include "App/Depot/DynamicTextureEx.hpp"
 #include "App/Depot/ResourceDepot.hpp"

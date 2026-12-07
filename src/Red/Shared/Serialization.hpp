@@ -851,6 +851,10 @@ constexpr auto Serialize = Core::RawFunc<
 constexpr auto LoadContentDirect = Core::RawFunc<
     /* addr = */ Red::AddressLib::DeferredDataBuffer_LoadContentDirect,
     /* type = */ void* (*)(Red::DeferredDataBuffer* aBuffer, Red::BufferHandleRO* aHandle)>();
+
+constexpr auto SetContentDirect = Core::RawFunc<
+    /* addr = */ Red::AddressLib::DeferredDataBuffer_SetContentDirect,
+    /* type = */ void* (*)(Red::DeferredDataBuffer* aBuffer, const Red::DataBuffer& aData)>();
 }
 
 namespace Raw::DeferredDataBufferType

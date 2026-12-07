@@ -426,6 +426,8 @@ constexpr uint32_t RawFileReader_Create = 3990695694; // fs::RawFileReader::Crea
 constexpr uint32_t BaseImageLoader_Load = 4201327110; // img::BaseImageLoader::Load
 constexpr uint32_t DynamicTexture_RecreateRenderResource = 312611721; // DynamicTexture::RecreateRenderResource_Safe
 
+constexpr uint32_t CBitmapTexture_CreateRenderResource = 2299990195; // CBitmapTexture::CreateRenderResource
+
 constexpr uint32_t BinaryLoaderAsyncContext_BuildDeserializationJobChain = 2615093182; // serialization::helper::BuildDeserializationJobChain
 constexpr uint32_t BinaryLoaderAsyncContext_ExecutePostLoad = 3892979844;
 constexpr uint32_t BinaryLoaderAsyncContext_FinalizeJob = 3044156895;
@@ -455,6 +457,7 @@ constexpr uint32_t Decompressor_DecompressData = 1842682851; // serialization::D
 constexpr uint32_t DeferredDataBufferType_Serialize = 274538689; // serialization::DeferredDataBufferType::Serialize
 
 constexpr uint32_t DeferredDataBuffer_LoadContentDirect = 2358255561; // serialization::DeferredDataBuffer::Editor_LoadContentDirect
+constexpr uint32_t DeferredDataBuffer_SetContentDirect = 3873121680; // serialization::DeferredDataBuffer::Convert_SetContentDirect
 constexpr uint32_t DeferredDataBuffer_Serialize = 4145354443; // serialization::DeferredDataBuffer::Serialize
 
 constexpr uint32_t FileTablesBuilder_AddBuffer = 2040469668; // serialization::FileTablesBuilder::AddBuffer

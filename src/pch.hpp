@@ -32,6 +32,7 @@
 #include <RED4ext/ResourceDepot.hpp>
 #include <RED4ext/ResourceLoader.hpp>
 #include <RED4ext/Scripting/Natives/GameTime.hpp>
+#include <RED4ext/Scripting/Natives/Generated/CBitmapTexture.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CDistantLightsResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CMaterialInstance.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CMesh.hpp>
@@ -205,6 +206,7 @@
 #include <RED4ext/Scripting/Natives/Generated/red/ResourceReferenceScriptToken.hpp>
 #include <RED4ext/Scripting/Natives/Generated/red/TagSystem.hpp>
 #include <RED4ext/Scripting/Natives/Generated/rend/PostFx_ScanningState.hpp>
+#include <RED4ext/Scripting/Natives/Generated/rend/RenderTextureBlobPC.hpp>
 #include <RED4ext/Scripting/Natives/Generated/vehicle/BaseObject.hpp>
 #include <RED4ext/Scripting/Natives/Generated/vehicle/Controller.hpp>
 #include <RED4ext/Scripting/Natives/Generated/vehicle/ELightMode.hpp>

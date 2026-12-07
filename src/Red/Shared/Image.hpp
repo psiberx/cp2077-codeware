@@ -10,19 +10,19 @@ struct Image
 
     ~Image();
 
-    void* pixels;    // 00
-    uint32_t unk08;  // 08
-    uint32_t unk0C;  // 0C
-    uint32_t unk10;  // 10
-    uint32_t unk14;  // 14
-    uint8_t unk18;   // 18
-    uint8_t unk19;   // 19
-    uint16_t unk1A;  // 1A
-    uint16_t width;  // 1C
-    uint16_t height; // 1E
-    uint16_t unk20;  // 20
-    float unk24;     // 24
-    void* userData;  // 28
+    void* pixels;        // 00
+    uint32_t pixelPitch; // 08
+    uint32_t rowPitch;   // 0C
+    uint32_t slicePitch; // 10
+    uint32_t unk14;      // 14
+    uint8_t unk18;       // 18
+    uint8_t unk19;       // 19
+    uint16_t channels;   // 1A
+    uint16_t width;      // 1C
+    uint16_t height;     // 1E
+    uint16_t depth;      // 20
+    float unk24;         // 24
+    void* userData;      // 28
 };
 RED4EXT_ASSERT_SIZE(Image, 0x30);
 
@@ -65,6 +65,13 @@ using Setup = Core::OffsetPtr<0x60, Red::STextureGroupSetup>;
 constexpr auto RecreateRenderResource = Core::RawFunc<
     /* addr = */ Red::AddressLib::DynamicTexture_RecreateRenderResource,
     /* type = */ void (*)(Red::DynamicTexture* aTexture)>();
+}
+
+namespace Raw::CBitmapTexture
+{
+constexpr auto CreateRenderResource = Core::RawFunc<
+    /* addr = */ Red::AddressLib::CBitmapTexture_CreateRenderResource,
+    /* type = */ void (*)(void* aTexture)>();
 }
 
 namespace Red
@@ -114,9 +121,69 @@ inline Handle<DynamicTexture> CreateDynamicTextureFromPNG(const CString& aPath)
     texture->generator = generator;
 
     auto* setup = Raw::DynamicTexture::Setup::Ptr(texture);
-    setup->group = GpuWrapApi::eTextureGroup::TEXG_Generic_UI;
+    setup->group = GpuWrapApi::eTextureGroup::TEXG_Generic_Color;
 
     Raw::DynamicTexture::RecreateRenderResource(texture);
+
+    return texture;
+}
+
+inline Handle<CBitmapTexture> CreateBitmapTextureFromPNG(const CString& aPath)
+{
+    auto reader = RawFileReader::Create(aPath);
+
+    if (!reader)
+    {
+        return {};
+    }
+
+    auto image = BaseImageLoader::Load(reader, "png");
+
+    if (!image)
+    {
+        return {};
+    }
+
+    auto blob = MakeScriptedHandle<rendRenderTextureBlobPC>();
+    auto* header = &blob->header;
+    header->version = 2; // rend::IRenderTextureBlob::IsVersionCurrent
+    header->sizeInfo.width = image->width;
+    header->sizeInfo.height = image->height;
+    header->sizeInfo.depth = 1;
+    header->textureInfo.type = GpuWrapApi::eTextureType::TEXTYPE_2D;
+    header->textureInfo.textureDataSize = image->slicePitch;
+    header->textureInfo.sliceSize = image->slicePitch;
+    header->textureInfo.dataAlignment = 1;
+    header->textureInfo.sliceCount = 1;
+    header->textureInfo.mipCount = 1;
+    header->flags = 0;
+    header->formatOverride = GpuWrapApi::eTextureFormat::TEXFMT_NULL;
+
+    rendRenderTextureBlobMipMapInfo mipInfo{};
+    mipInfo.layout.rowPitch = image->rowPitch;
+    mipInfo.layout.slicePitch = image->slicePitch;
+    mipInfo.placement.offset = 0;
+    mipInfo.placement.size = image->slicePitch;
+    header->mipMapInfo.PushBack(mipInfo);
+
+    DataBuffer dataBuffer{};
+    dataBuffer.buffer.data = image->pixels;
+    dataBuffer.buffer.size = image->slicePitch;
+    Raw::DeferredDataBuffer::SetContentDirect(&blob->textureData, dataBuffer);
+
+    auto texture = MakeScriptedHandle<CBitmapTexture>();
+    texture->width = image->width;
+    texture->height = image->height;
+    texture->depth = 1;
+    texture->setup.compression = ETextureCompression::TCM_None;
+    texture->setup.rawFormat = ETextureRawFormat::TRF_TrueColor;
+    texture->setup.group = GpuWrapApi::eTextureGroup::TEXG_Generic_Color;
+    texture->setup.isStreamable = false;
+    texture->setup.hasMipchain = false;
+    texture->setup.isGamma = true;
+    texture->renderTextureResource.renderResourceBlobPC = blob;
+
+    Raw::CBitmapTexture::CreateRenderResource(texture);
 
     return texture;
 }
