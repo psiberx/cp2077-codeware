@@ -496,6 +496,8 @@ constexpr uint32_t PackageBuilder_ctor = 2676296231; // red::PackageBuilder::Pac
 constexpr uint32_t PackageBuilder_dtor = 2678131240; // red::PackageBuilder::~PackageBuilder
 constexpr uint32_t PackageLayoutSaver_WriteLayout = 1754602396; // red::PackageLayoutSaver::WriteLayout
 constexpr uint32_t PackageStream_Write = 681840083; // red::PackageStream::Write
+
+constexpr uint32_t Compression_EnsureOodleInit = 3671003851; // compression::kraken::helper::EnsureOodleInit
 }
 
 // clang-format on
