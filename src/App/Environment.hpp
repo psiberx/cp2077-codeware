@@ -24,6 +24,11 @@ inline std::filesystem::path LegacyScriptsDir()
     return Core::Runtime::GetRootDir() / L"r6" / L"scripts" / L"Codeware";
 }
 
+inline std::filesystem::path DepotDir()
+{
+    return Core::Runtime::GetRootDir() / L"r6" / L"depot";
+}
+
 inline std::filesystem::path GameDir()
 {
     return Core::Runtime::GetRootDir();

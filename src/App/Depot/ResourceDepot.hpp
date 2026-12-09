@@ -1,6 +1,8 @@
 #pragma once
 
+#include "App/Depot/ResourceDepotService.hpp"
 #include "App/Depot/ResourceToken.hpp"
+#include "Core/Facades/Container.hpp"
 #include "Red/ResourceBank.hpp"
 
 namespace App
@@ -59,6 +61,26 @@ struct ResourceDepot : Red::IScriptable
         Raw::ResourceBank::ForgetResource(loader->bank, resource, aRef.path);
     }
 
+    bool WriteFileResource(Red::ResourcePath aPath, const Red::Handle<Red::CResource>& aResource)
+    {
+        return Core::Resolve<ResourceDepotService>()->WriteFileResource(aPath, aResource);
+    }
+
+    Red::Handle<Red::CResource> ReadFileResource(Red::ResourcePath aPath)
+    {
+        return Core::Resolve<ResourceDepotService>()->ReadFileResource(aPath);
+    }
+
+    bool RemoveFileResource(Red::ResourcePath aPath)
+    {
+        return Core::Resolve<ResourceDepotService>()->RemoveFileResource(aPath);
+    }
+
+    void RefreshFileCache()
+    {
+        Core::Resolve<ResourceDepotService>()->RefreshFileCache();
+    }
+
     static Red::Handle<ResourceDepot> Get()
     {
         static const auto s_instance = Red::MakeHandle<ResourceDepot>();
@@ -76,6 +98,10 @@ RTTI_DEFINE_CLASS(App::ResourceDepot, {
     RTTI_METHOD(LoadResource);
     RTTI_METHOD(LoadReference);
     RTTI_METHOD(RemoveResourceFromCache);
+    RTTI_METHOD(WriteFileResource);
+    RTTI_METHOD(ReadFileResource);
+    RTTI_METHOD(RemoveFileResource);
+    RTTI_METHOD(RefreshFileCache);
 });
 
 RTTI_EXPAND_CLASS(Red::ScriptGameInstance, {
