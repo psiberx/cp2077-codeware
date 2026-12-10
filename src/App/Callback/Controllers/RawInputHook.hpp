@@ -5,8 +5,7 @@
 #include "App/Callback/Events/AxisInputEvent.hpp"
 #include "App/Callback/Events/KeyInputEvent.hpp"
 #include "App/UI/WidgetInputService.hpp"
-#include "Core/Facades/Container.hpp"
-#include "Red/InkSystem.hpp"
+#include "Red/Shared/InkSystem.hpp"
 
 namespace App
 {
@@ -61,7 +60,7 @@ protected:
         }
     }
 
-    inline static void OnRawInput(Red::InkSystem* aSystem, uint64_t a2, Red::RawInputBuffer& aBuffer)
+    static void OnRawInput(Red::InkSystem* aSystem, uint64_t a2, Red::RawInputBuffer& aBuffer)
     {
         if (!aSystem->layerManagers.IsEmpty() && !aBuffer.inputs.IsEmpty())
         {
@@ -75,7 +74,7 @@ protected:
         }
     }
 
-    inline static void ProcessRawInput(Red::KeyboardState& aState, const Red::RawInputData& aInput)
+    static void ProcessRawInput(Red::KeyboardState& aState, const Red::RawInputData& aInput)
     {
         if (aInput.action == Red::EInputAction::IACT_Axis)
         {

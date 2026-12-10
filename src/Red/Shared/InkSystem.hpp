@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/Input.hpp"
+#include "Red/Shared/RawInput.hpp"
 
 namespace Red
 {
@@ -17,8 +17,8 @@ struct InkSystem
 
     InkLayerManager* GetLayerManager();
     DynArray<Handle<inkLayer>>& GetLayers();
-    WeakHandle<ink::ISystemRequestsHandler>& GetSystemRequestsHandler();
-    ink::ISystemRequestsHandler* GetSystemRequestsHandlerPtr();
+    WeakHandle<inkISystemRequestsHandler>& GetSystemRequestsHandler();
+    inkISystemRequestsHandler* GetSystemRequestsHandlerPtr();
 
     uint8_t unk00[0x2E8];                                    // 000
     WeakHandle<ink::Widget> inputWidget;                     // 2E8
@@ -35,6 +35,9 @@ RED4EXT_ASSERT_OFFSET(InkSystem, layerManagers, 0x380);
 
 namespace Raw::inkSystem
 {
+using EnhancedScriptSupport = Core::RawPtr<Red::AddressLib::InkSystem_EnhancedScriptSupportFlag, bool>;
+using ControllerInjection = Core::RawPtr<Red::AddressLib::InkSystem_ControllerInjectionFlag, bool>;
+
 constexpr auto Instance = Core::RawPtr<
     /* addr = */ Red::AddressLib::InkSystem_Instance,
     /* type = */ Red::InkSystem*>();

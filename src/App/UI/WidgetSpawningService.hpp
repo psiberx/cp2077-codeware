@@ -3,7 +3,7 @@
 #include "Core/Foundation/Feature.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Core/Logging/LoggingAgent.hpp"
-#include "Red/InkLibrary.hpp"
+#include "Red/Shared/InkLibrary.hpp"
 
 namespace App
 {
@@ -29,7 +29,7 @@ protected:
     static bool OnAsyncSpawnLocal(Red::inkWidgetLibraryResource* aLibrary, Red::InkSpawningInfo& aSpawningInfo,
                                   Red::CName aItemName, bool aFlag);
     static bool OnAsyncSpawnExternal(Red::inkWidgetLibraryResource* aLibrary, Red::InkSpawningInfo& aSpawningInfo,
-                                     Red::ResourcePath aExternalPath, Red::CName aItemName, bool aFlag);
+                                     Red::ResourcePath aExternalPath, Red::CName aItemName);
     static void* OnFindExternalLibrary(Red::inkWidgetLibraryResource* aLibrary,
                                        Red::Handle<Red::inkWidgetLibraryResource>& aOut,
                                        Red::ResourcePath aExternalPath);

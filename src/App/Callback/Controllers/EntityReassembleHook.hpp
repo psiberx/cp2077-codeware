@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityLifecycleEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 
 namespace App
 {
@@ -31,19 +31,20 @@ protected:
         return !IsHooked<Raw::Entity::Reassemble>() || Unhook<Raw::Entity::Reassemble>();
     }
 
-    inline static void OnReassemble(Red::Entity* aEntity, uintptr_t a2, Red::CName aNewAppearance, uint64_t a4,
-                                    Red::DynArray<Red::Handle<Red::IComponent>>& aNewComponents,
-                                    Red::Handle<Red::ent::EntityParametersStorage>& aEntityParams)
+    static void OnReassemble(Red::Entity* aEntity, uintptr_t a2, Red::CName aNewAppearance, uint64_t a4,
+                             Red::DynArray<Red::Handle<Red::IComponent>>& aNewComponents,
+                             Red::Handle<Red::ent::EntityParametersStorage>& aEntityParams)
     {
         aEntity->appearanceName = aNewAppearance;
+        aEntity->unk58 = a4;
 
-        auto compCount = aEntity->components.size;
+        auto compCount = aEntity->components.Size();
 
         CallbackSystem::Get()->DispatchNativeEvent<EntityLifecycleEvent>(EventName, Red::AsWeakHandle(aEntity));
 
-        if (compCount != aEntity->components.size)
+        if (compCount != aEntity->components.Size())
         {
-            while (compCount < aEntity->components.size)
+            while (compCount < aEntity->components.Size())
             {
                 aNewComponents.PushBack(aEntity->components[compCount]);
                 ++compCount;

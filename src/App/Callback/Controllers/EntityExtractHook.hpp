@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityBuilderEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/EntityBuilder.hpp"
+#include "Red/Shared/EntityBuilder.hpp"
 
 namespace App
 {
@@ -23,17 +23,17 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return IsHooked<Raw::EntityBuilder::ExtractComponentsJob>()
-            || HookBefore<Raw::EntityBuilder::ExtractComponentsJob>(&OnExtractComponentsJob);
+        return IsHooked<Raw::EntityBuilder::ComponentsExtractionJob>()
+            || HookBefore<Raw::EntityBuilder::ComponentsExtractionJob>(&OnExtractComponentsJob);
     }
 
     bool OnDeactivateHook() override
     {
-        return !IsHooked<Raw::EntityBuilder::ExtractComponentsJob>()
-            || Unhook<Raw::EntityBuilder::ExtractComponentsJob>();
+        return !IsHooked<Raw::EntityBuilder::ComponentsExtractionJob>()
+            || Unhook<Raw::EntityBuilder::ComponentsExtractionJob>();
     }
 
-    inline static void OnExtractComponentsJob(Red::EntityBuilderJobParams* aParams, void*)
+    static void OnExtractComponentsJob(Red::EntityBuilderJobParams* aParams, void*)
     {
         if (auto entityBuilder = aParams->entityBuilderWeak.Lock())
         {

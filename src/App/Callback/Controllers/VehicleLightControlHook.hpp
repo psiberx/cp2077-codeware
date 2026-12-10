@@ -23,20 +23,23 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return IsHooked<Raw::VehicleController::ToggleAuxLights>() || HookAfter<Raw::VehicleController::ToggleAuxLights>(&OnToggleLights);
+        return IsHooked<Raw::VehicleController::ToggleAuxLights>() ||
+               HookAfter<Raw::VehicleController::ToggleAuxLights>(&OnToggleLights);
     }
 
     bool OnDeactivateHook() override
     {
-        return !IsHooked<Raw::VehicleController::ToggleAuxLights>() || Unhook<Raw::VehicleController::ToggleAuxLights>();
+        return !IsHooked<Raw::VehicleController::ToggleAuxLights>() ||
+               Unhook<Raw::VehicleController::ToggleAuxLights>();
     }
 
-    inline static void OnToggleLights(Red::vehicleController* aController, bool aEnable, Red::vehicleELightType aLightType)
+    static void OnToggleLights(Red::vehicleController* aController, bool aEnable, Red::vehicleELightType aLightType)
     {
         auto vehicleEntity = Red::AsWeakHandle(aController->owner);
         if (vehicleEntity)
         {
-            CallbackSystem::Get()->DispatchNativeEvent<VehicleLightControlEvent>(EventName, vehicleEntity, aEnable, aLightType);
+            CallbackSystem::Get()->DispatchNativeEvent<VehicleLightControlEvent>(EventName, vehicleEntity, aEnable,
+                                                                                 aLightType);
         }
     }
 };

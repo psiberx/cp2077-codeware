@@ -3,7 +3,7 @@
 #include "App/Callback/CallbackSystemTarget.hpp"
 #include "App/Callback/Events/EntityLifecycleEvent.hpp"
 #include "App/World/StaticEntitySystem.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 
 namespace App
 {

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/InkCore.hpp"
+#include "Red/Shared/InkCore.hpp"
 
 namespace App
 {

@@ -48,7 +48,6 @@ void App::ScriptingService::OnBootstrap()
     HookAfter<Raw::CGameFramework::InitializeGameInstance>(&OnInitializeGameInstance).OrThrow();
     HookBefore<Raw::ScriptValidator::Validate>(&OnValidateScripts).OrThrow();
     Hook<Raw::ScriptValidator::ValidateProperty>(&OnValidateProperty).OrThrow();
-    HookAfter<Raw::ScriptValidator::CompareTypeName>(&OnValidateTypeName).OrThrow();
     HookAfter<Raw::ScriptOpCodes::Register>(&OnRegisterScriptOpCodes).OrThrow();
     HookAfter<Raw::CClass::CreateInstance>(&OnCreateInstance).OrThrow();
     Hook<Raw::GetScriptGameInstance>(&GetScriptGameInstance).OrThrow();
@@ -166,15 +165,12 @@ bool App::ScriptingService::OnValidateProperty(void* aValidator, Red::ScriptProp
     auto* scriptType = aScriptProp->type;
     auto* nativeType = aNativeProp->type;
 
-    if (scriptType->metaType == Red::EScriptType::DynArray ||
+    if (scriptType->metaType == Red::EScriptType::Primitive ||
+        scriptType->metaType == Red::EScriptType::Class ||
+        scriptType->metaType == Red::EScriptType::DynArray ||
         scriptType->metaType == Red::EScriptType::StaticArray)
     {
         return OnValidateScriptType(nativeType, scriptType);
-    }
-
-    if (nativeType->GetType() == Red::ERTTIType::BitField && scriptType->metaType == Red::EScriptType::Primitive)
-    {
-        return true;
     }
 
     return Raw::ScriptValidator::ValidateProperty(aValidator, aScriptProp, aNativeProp);
@@ -182,6 +178,21 @@ bool App::ScriptingService::OnValidateProperty(void* aValidator, Red::ScriptProp
 
 bool App::ScriptingService::OnValidateScriptType(Red::IType* aNativeType, Red::ScriptType* aScriptType)
 {
+    if (aScriptType->metaType == Red::EScriptType::Primitive)
+    {
+        if (aNativeType->GetType() == Red::ERTTIType::BitField)
+        {
+            return true;
+        }
+
+        return OnValidateTypeName(aScriptType->name, aNativeType->GetName());
+    }
+
+    if (aScriptType->metaType == Red::EScriptType::Class)
+    {
+        return OnValidateTypeName(aScriptType->innerType->name, aNativeType->GetName());
+    }
+
     if (aScriptType->metaType == Red::EScriptType::DynArray)
     {
         if (aNativeType->GetType() == Red::ERTTIType::Array)
@@ -211,27 +222,38 @@ bool App::ScriptingService::OnValidateScriptType(Red::IType* aNativeType, Red::S
     return Raw::ScriptValidator::CompareType(aNativeType, aScriptType);
 }
 
-void App::ScriptingService::OnValidateTypeName(bool& aValid, Red::CName aScriptTypeName, Red::CName aNativeTypeName)
+bool App::ScriptingService::OnValidateTypeName(Red::CName aScriptTypeName, Red::CName aNativeTypeName)
 {
-    if (!aValid)
+    if (aScriptTypeName == aNativeTypeName)
     {
-        if (aScriptTypeName == ResourceWrapperName)
-        {
-            aValid = strncmp(ResourceReferencePrefix.data(), aNativeTypeName.ToString(),
-                             ResourceReferencePrefix.size() - 1) == 0;
-        }
-        else if (aScriptTypeName == ResourceAsyncWrapperName || aScriptTypeName == ResourceScriptReferenceAlias)
-        {
-            aValid = strncmp(ResourceAsyncReferencePrefix.data(), aNativeTypeName.ToString(),
-                             ResourceAsyncReferencePrefix.size() - 1) == 0;
-        }
-        else if (aScriptTypeName == CurveDataWrapperFloatName || aScriptTypeName == CurveDataWrapperVector2Name ||
-                 aScriptTypeName == CurveDataWrapperVector3Name || aScriptTypeName == CurveDataWrapperVector4Name ||
-                 aScriptTypeName == CurveDataWrapperHDRColorName)
-        {
-            aValid = strncmp(CurveDataPrefix.data(), aNativeTypeName.ToString(), CurveDataPrefix.size() - 1) == 0;
-        }
+        return true;
     }
+
+    if (Red::CRTTISystem::Get()->ConvertScriptToNativeName(aScriptTypeName) == aNativeTypeName)
+    {
+        return true;
+    }
+
+    if (aScriptTypeName == ResourceWrapperName)
+    {
+        return strncmp(ResourceReferencePrefix.data(), aNativeTypeName.ToString(),
+                       ResourceReferencePrefix.size() - 1) == 0;
+    }
+
+    if (aScriptTypeName == ResourceAsyncWrapperName || aScriptTypeName == ResourceScriptReferenceAlias)
+    {
+        return strncmp(ResourceAsyncReferencePrefix.data(), aNativeTypeName.ToString(),
+                       ResourceAsyncReferencePrefix.size() - 1) == 0;
+    }
+
+    if (aScriptTypeName == CurveDataWrapperFloatName || aScriptTypeName == CurveDataWrapperVector2Name ||
+        aScriptTypeName == CurveDataWrapperVector3Name || aScriptTypeName == CurveDataWrapperVector4Name ||
+        aScriptTypeName == CurveDataWrapperHDRColorName)
+    {
+        return strncmp(CurveDataPrefix.data(), aNativeTypeName.ToString(), CurveDataPrefix.size() - 1) == 0;
+    }
+
+    return false;
 }
 
 void App::ScriptingService::OnRegisterScriptOpCodes()

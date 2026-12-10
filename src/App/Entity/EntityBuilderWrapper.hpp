@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/EntityBuilder.hpp"
+#include "Red/Shared/EntityBuilder.hpp"
 
 namespace App
 {
@@ -28,7 +28,7 @@ struct EntityBuilderTemplateWrapper : Red::IScriptable
 
     [[nodiscard]] Red::Handle<Red::entEntity> GetEntity() const
     {
-        if (!builder.instance->entityExtractor || builder.instance->entityExtractor->results.IsEmpty())
+        if (!builder.instance->entityLoader || builder.instance->entityLoader->results.IsEmpty())
             return {};
 
         auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
@@ -36,20 +36,20 @@ struct EntityBuilderTemplateWrapper : Red::IScriptable
         if (rootIndex < 0)
             return {};
 
-        return Red::Cast<Red::entEntity>(builder.instance->entityExtractor->results[rootIndex]);
+        return Red::Cast<Red::entEntity>(builder.instance->entityLoader->results[rootIndex]);
     }
 
     [[nodiscard]] Red::DynArray<Red::Handle<Red::IComponent>> GetComponents() const
     {
-        if (!builder.instance->entityExtractor || builder.instance->entityExtractor->results.IsEmpty())
+        if (!builder.instance->entityLoader || builder.instance->entityLoader->results.IsEmpty())
             return {};
 
         Red::DynArray<Red::Handle<Red::IComponent>> components;
 
         auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
-        for (auto i = rootIndex + 1; i < builder.instance->entityExtractor->results.Size(); ++i)
+        for (auto i = rootIndex + 1; i < builder.instance->entityLoader->results.Size(); ++i)
         {
-            components.PushBack(Red::Cast<Red::IComponent>(builder.instance->entityExtractor->results[i]));
+            components.PushBack(Red::Cast<Red::IComponent>(builder.instance->entityLoader->results[i]));
         }
 
         return components;
@@ -57,10 +57,10 @@ struct EntityBuilderTemplateWrapper : Red::IScriptable
 
     void AddComponent(const Red::Handle<Red::IComponent>& aComponent) const
     {
-        if (!builder.instance->entityExtractor)
+        if (!builder.instance->entityLoader)
             return;
 
-        builder.instance->entityExtractor->results.PushBack(aComponent);
+        builder.instance->entityLoader->results.PushBack(aComponent);
     }
 
     Red::WeakPtr<Red::EntityBuilder> builder;
@@ -102,9 +102,9 @@ struct EntityBuilderAppearanceWrapper : Red::IScriptable
 
         Red::DynArray<Red::Handle<Red::IComponent>> components;
 
-        for (auto i = 0; i < appearance->extractor->results.Size(); ++i)
+        for (auto i = 0; i < appearance->loader->results.Size(); ++i)
         {
-            components.PushBack(Red::Cast<Red::IComponent>(appearance->extractor->results[i]));
+            components.PushBack(Red::Cast<Red::IComponent>(appearance->loader->results[i]));
         }
 
         return components;
@@ -115,7 +115,7 @@ struct EntityBuilderAppearanceWrapper : Red::IScriptable
         if (!appearance)
             return;
 
-        appearance->extractor->results.PushBack(aComponent);
+        appearance->loader->results.PushBack(aComponent);
     }
 
     Red::WeakPtr<Red::EntityBuilder> builder;
@@ -165,7 +165,7 @@ struct EntityBuilderWrapper : Red::IScriptable
 
     [[nodiscard]] Red::CName GetEntityType() const
     {
-        if (!builder.instance->entityExtractor || builder.instance->entityExtractor->results.IsEmpty())
+        if (!builder.instance->entityLoader || builder.instance->entityLoader->results.IsEmpty())
             return {};
 
         auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
@@ -173,7 +173,7 @@ struct EntityBuilderWrapper : Red::IScriptable
         if (rootIndex < 0)
             return {};
 
-        return builder.instance->entityExtractor->results[rootIndex]->GetType()->GetName();
+        return builder.instance->entityLoader->results[rootIndex]->GetType()->GetName();
     }
 
     [[nodiscard]] Red::Handle<Red::entEntityParametersStorage> GetEntityParams() const
@@ -212,7 +212,7 @@ struct EntityBuilderWrapper : Red::IScriptable
 
     [[nodiscard]] bool HasEntity() const
     {
-        return builder.instance->entityExtractor;
+        return builder.instance->entityLoader;
     }
 
     [[nodiscard]] bool HasAppearance() const

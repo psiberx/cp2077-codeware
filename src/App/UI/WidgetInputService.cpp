@@ -1,6 +1,6 @@
 #include "WidgetInputService.hpp"
 #include "App/UI/inkKeyInputEvent.hpp"
-#include "Red/InkCore.hpp"
+#include "Red/Shared/InkCore.hpp"
 
 namespace
 {

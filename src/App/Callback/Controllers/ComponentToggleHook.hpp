@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityComponentEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 
 namespace App
 {
@@ -31,7 +31,7 @@ protected:
         return !IsHooked<Raw::IComponent::Toggle>() || Unhook<Raw::IComponent::Toggle>();
     }
 
-    inline static void OnToggleComponent(Red::IComponent* aComponent, bool aEnabled)
+    static void OnToggleComponent(Red::IComponent* aComponent, bool aEnabled)
     {
         if (aComponent->owner)
         {

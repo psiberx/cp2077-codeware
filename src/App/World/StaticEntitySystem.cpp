@@ -1,5 +1,5 @@
 #include "StaticEntitySystem.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 #include "Red/RuntimeScene.hpp"
 
 void App::StaticEntitySystem::OnWorldAttached(Red::world::RuntimeScene*)
@@ -120,7 +120,7 @@ Red::EntityID App::StaticEntitySystem::SpawnEntity(const StaticEntitySpecPtr& aE
     request.transform.Orientation = aEntitySpec->orientation;
     request.detached = !aEntitySpec->attached;
 
-    request.callback = [this, entityID](const Red::SharedPtr<Red::EntitySpawnerToken>& aToken)
+    request.callback = [this, entityID](const Red::SharedPtr<Red::EntitySpawnServiceToken>& aToken)
     {
         if (aToken->entity && !aToken->failed && !aToken->aborted)
         {
@@ -217,7 +217,12 @@ bool App::StaticEntitySystem::AttachEntity(Red::EntityID aEntityID)
     if (status == Red::EntityStatus::Attached || status == Red::EntityStatus::Attaching)
         return false;
 
-    Raw::RuntimeSystemEntity::AttachEntity(m_entityRuntimeSystem, entity);
+    auto* scene = Raw::RuntimeSystemEntity::Scene::Ref(m_entityRuntimeSystem);
+
+    if (!Raw::EntityScene::Locked::Ref(scene))
+    {
+        Raw::EntityScene::ScheduleEntityAction(scene, entity, Red::EntityAction::Attach);
+    }
 
     return true;
 }

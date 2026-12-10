@@ -27,7 +27,7 @@ struct EntityTarget : CallbackSystemTarget
 
             if (entityType)
             {
-                if (!builder->entityExtractor)
+                if (!builder->entityLoader)
                     return false;
 
                 auto rootIndex = builder->entityTemplate->compiledDataHeader.rootIndex;
@@ -35,7 +35,7 @@ struct EntityTarget : CallbackSystemTarget
                 if (rootIndex < 0)
                     return false;
 
-                if (!builder->entityExtractor->results[rootIndex]->GetType()->IsA(entityType))
+                if (!builder->entityLoader->results[rootIndex]->GetType()->IsA(entityType))
                     return false;
             }
 

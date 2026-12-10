@@ -29,26 +29,24 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return IsHooked<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>() ||
-               HookBefore<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>(&OnScheduleFinalizeJobs);
+        return IsHooked<Raw::BinaryLoaderAsyncContext::WaitForPostLoadJob>() ||
+               HookWrap<Raw::BinaryLoaderAsyncContext::WaitForPostLoadJob>(&OnPostLoadFinished);
     }
 
     bool OnDeactivateHook() override
     {
-        return !IsHooked<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>() ||
-               Unhook<Raw::BinaryLoaderAsyncContext::ScheduleFinalizeJobs>();
+        return !IsHooked<Raw::BinaryLoaderAsyncContext::WaitForPostLoadJob>() ||
+               Unhook<Raw::BinaryLoaderAsyncContext::WaitForPostLoadJob>();
     }
 
-    inline static void OnScheduleFinalizeJobs(uint64_t a1, uint8_t a2, uint64_t a3, uint64_t a4,
-                                              Red::BinaryLoaderAsyncContext** aCaptures)
+    static void OnPostLoadFinished(Red::BinaryLoaderJobHandler aOriginalJobHandler,
+                                   Red::BinaryLoaderJobPayload* aJobPayload, const Red::JobGroup& aJobGroup)
     {
-        auto* jobQueue = reinterpret_cast<Red::JobQueue*>(a3 - offsetof(Red::JobQueue, unk10));
-        auto* serializer = *aCaptures;
-
-        jobQueue->Dispatch([serializer](const Red::JobGroup& aJobGroup) {
-            if (!serializer->result.roots.IsEmpty())
+        Red::JobQueue jobQueue{aJobGroup};
+        jobQueue.Dispatch([aJobPayload](const Red::JobGroup& aJobGroup) {
+            if (!aJobPayload->context->result.roots.IsEmpty())
             {
-                for (const auto& serializable : serializer->result.roots)
+                for (const auto& serializable : aJobPayload->context->result.roots)
                 {
                     if (const auto& resource = Red::Cast<Red::CResource>(serializable))
                     {
@@ -56,6 +54,9 @@ protected:
                     }
                 }
             }
+        });
+        jobQueue.Dispatch([aOriginalJobHandler, aJobPayload](const Red::JobGroup& aJobGroup) {
+            aOriginalJobHandler(aJobPayload, aJobGroup);
         });
     }
 };

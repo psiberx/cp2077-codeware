@@ -251,9 +251,9 @@ using PreloadList = Core::OffsetPtr<0x20, Red::DynArray<Red::QuestNodePath>*>;
 using SortedPreloadList = Core::OffsetPtr<0x20, Red::SortedArray<Red::QuestNodePath>*>;
 using NodePathMap = Core::OffsetPtr<0x48, Red::HashMap<Red::ResourcePath, Red::QuestNodePath>>;
 
-constexpr auto PhasePreloadCheck = Core::RawFunc<
-    /* addr = */ Red::AddressLib::QuestLoader_PhasePreloadCheck,
-    /* type = */ bool (*)(void* aLoader, const Red::QuestNodePath& aPhaseNodePath)>();
+// constexpr auto PhasePreloadCheck = Core::RawFunc<
+//     /* addr = */ Red::AddressLib::QuestLoader_PhasePreloadCheck,
+//     /* type = */ bool (*)(void* aLoader, const Red::QuestNodePath& aPhaseNodePath)>();
 }
 
 namespace Raw::QuestPhaseInstance
@@ -273,15 +273,6 @@ constexpr auto Initialize = Core::RawFunc<
                            Red::Handle<Red::questGraphDefinition>& aGraph,
                            const Red::QuestNodePath& aParentPath,
                            Red::QuestNodeID aPhaseNodeID)>();
-
-constexpr auto ExecuteGraph = Core::RawFunc<
-    /* addr = */ Red::AddressLib::QuestPhaseInstance_ExecuteGraph,
-    /* type = */ uint8_t (*)(Red::questPhaseInstance* aPhase,
-                             Red::QuestContext& aContext,
-                             const Red::WeakHandle<Red::questNodeDefinition>& aInputNode,
-                             const Red::QuestNodeSocket& aInputSocket,
-                             bool a5,
-                             Red::DynArray<Red::QuestNodeSocket>& aOutputSockets)>();
 
 constexpr auto ExecuteNode = Core::RawFunc<
     /* addr = */ Red::AddressLib::QuestPhaseInstance_ExecuteNode,

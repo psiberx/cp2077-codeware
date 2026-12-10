@@ -9,20 +9,23 @@ struct EventManager {};
 
 namespace Raw::inkLayer
 {
-constexpr auto RegisterListener = Core::RawFunc<
-    /* addr = */ Red::AddressLib::InkLayer_RegisterListener,
-    /* type = */ void (*)(Red::inkLayer* aLayer, const Red::Handle<Red::IScriptable>& aListener)>();
+using EventBroker = Core::OffsetPtr<0xA8, void*>;
+}
 
-constexpr auto AttachWidgetTree = Core::RawFunc<
-    /* addr = */ Red::AddressLib::InkLayer_AttachWidgetTree,
-    /* type = */ uint64_t (*)(Red::inkLayer* aLayer,
-                              const Red::Handle<Red::inkWidget>& aWidget,
-                              const Red::WeakHandle<Red::inkLayerProxy>& aProxy)>();
+namespace Raw::inkLayerProxy
+{
+constexpr auto RegisterListener = Core::RawFunc<
+    /* addr = */ Red::AddressLib::InkLayerProxy_RegisterListener,
+    /* type = */ void (*)(Red::inkLayerProxy* aLayer, const Red::Handle<Red::IScriptable>& aListener)>();
 }
 
 namespace Raw::inkWidget
 {
 using EventManager = Core::OffsetPtr<0x50, Red::EventManager>;
+
+constexpr auto GetChildren = Core::RawVFunc<
+    /* addr = */ 0x110,
+    /* type = */ Red::inkMultiChildren* (Red::inkWidget::*)()>();
 
 constexpr auto GetLayer = Core::RawFunc<
     /* addr = */ Red::AddressLib::InkWidget_GetLayer,
@@ -61,10 +64,7 @@ constexpr auto SetDynamicTexture = Core::RawFunc<
 
 namespace Raw::inkTextureAtlas
 {
-constexpr auto CreateFromDynamicTexture = Core::RawFunc<
-    /* addr = */ Red::AddressLib::InkTextureAtlas_CreateFromDynamicTexture,
-    /* type = */ void* (*)(Red::Handle<Red::inkTextureAtlas>& aOut,
-                           const Red::Handle<Red::DynamicTexture>& aTexture)>();
+using DynamicTexture = Core::OffsetPtr<0x6B, Red::Handle<Red::DynamicTexture>>;
 
 constexpr auto AddPart = Core::RawFunc<
     /* addr = */ Red::AddressLib::InkTextureAtlas_AddPart,
@@ -89,6 +89,50 @@ constexpr auto OnArrangeChildrenComplete = Core::RawFunc<
 
 namespace Red
 {
+inline DynArray<Handle<inkWidget>> CollectWidgets(const Handle<inkWidget>& aRoot)
+{
+    DynArray<Handle<inkWidget>> result;
+
+    Core::Vector<std::pair<inkWidget*, uint32_t>> stack;
+    stack.emplace_back(aRoot, 0);
+
+    while (!stack.empty())
+    {
+        auto [widget, step] = stack.back();
+        stack.pop_back();
+
+        auto children = Raw::inkWidget::GetChildren(widget);
+        if (!children || step >= children->GetNumChildren())
+        {
+            result.PushBack(ToHandle(widget));
+        }
+        else
+        {
+            stack.emplace_back(widget, step + 1);
+            stack.emplace_back(children->GetChildPtrByIndex(step), 0);
+        }
+    }
+
+    return result;
+}
+
+inline DynArray<Handle<inkWidgetLogicController>> CollectControllers(const Handle<inkWidget>& aWidget)
+{
+    DynArray<Handle<inkWidgetLogicController>> result;
+
+    if (aWidget->logicController)
+    {
+        result.PushBack(aWidget->logicController);
+    }
+
+    for (const auto& controller : aWidget->secondaryControllers)
+    {
+        result.PushBack(controller);
+    }
+
+    return result;
+}
+
 inline Handle<inkTextureAtlas> CreateDynamicAtlasFromPNG(const CString& aPath)
 {
     auto texture = CreateDynamicTextureFromPNG(aPath);
@@ -98,8 +142,9 @@ inline Handle<inkTextureAtlas> CreateDynamicAtlasFromPNG(const CString& aPath)
         return {};
     }
 
-    Handle<inkTextureAtlas> atlas;
-    Raw::inkTextureAtlas::CreateFromDynamicTexture(atlas, texture);
+    auto atlas = MakeScriptedHandle<inkTextureAtlas>();
+    atlas->activeTexture = inkTextureType::DynamicTexture;
+    Raw::inkTextureAtlas::DynamicTexture::Set(atlas, texture);
 
     Vector2 pos{};
     Vector2 size{static_cast<float>(texture->width), static_cast<float>(texture->height)};

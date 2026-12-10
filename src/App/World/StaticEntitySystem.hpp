@@ -46,7 +46,7 @@ protected:
     bool m_ready;
 
     std::shared_mutex m_tokensLock;
-    Core::Map<Red::EntityID, Red::SharedPtr<Red::EntitySpawnerToken>> m_tokens;
+    Core::Map<Red::EntityID, Red::SharedPtr<Red::EntitySpawnServiceToken>> m_tokens;
 
     std::shared_mutex m_entitiesLock;
     Core::Map<Red::EntityID, Red::Handle<Red::Entity>> m_entities;

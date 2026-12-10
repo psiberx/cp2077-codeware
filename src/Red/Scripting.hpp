@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Red/ScriptBundle.hpp"
+#include "Red/Shared/Serialization.hpp"
 
 namespace Raw::CClass
 {
@@ -8,20 +9,6 @@ constexpr auto CreateInstance = Core::RawFunc<
     /* addr = */ RED4ext::Detail::AddressHashes::CClass_CreateInstance,
     /* type = */ Red::IScriptable* (*)(Red::CClass*, uint64_t, bool)>();
 }
-
-// namespace Raw::CBaseStack
-// {
-// constexpr auto ResolveContext = Core::RawFunc<
-//     /* addr = */ Red::AddressLib::CBaseStack_ResolveContext,
-//     /* type = */ Red::IScriptable* (*)(Red::CBaseStack*)>();
-// }
-
-// namespace Raw::CBaseFunction
-// {
-// constexpr auto InternalExecute = Core::RawFunc<
-//     /* addr = */ Red::AddressLib::CBaseFunction_InternalExecute,
-//     /* type = */ bool (*)(Red::CBaseFunction*, Red::CBaseStack*, Red::CStackFrame*)>();
-// }
 
 namespace Raw::ScriptValidator
 {
@@ -36,10 +23,6 @@ constexpr auto ValidateProperty = Core::RawFunc<
 constexpr auto CompareType = Core::RawFunc<
     /* addr = */ Red::AddressLib::ScriptValidator_CompareType,
     /* type = */ bool (*)(Red::CBaseRTTIType* aNativeType, Red::ScriptType* aScriptType)>();
-
-constexpr auto CompareTypeName = Core::RawFunc<
-    /* addr = */ Red::AddressLib::ScriptValidator_CompareTypeName,
-    /* type = */ bool (*)(Red::CName aScriptTypeName, Red::CName aNativeTypeName)>();
 }
 
 namespace Raw::ScriptBundle
@@ -73,21 +56,23 @@ constexpr auto HandlerCast = Core::RawFunc<
     /* type = */ void (*)(Red::IScriptable*, Red::CStackFrame* aFrame, void* aRet, Red::CBaseRTTIType* aType)>();
 }
 
-namespace Raw::ISerializable
+namespace Raw::ObjectTools
 {
-constexpr auto Clone = Core::RawFunc<
-    /* addr = */ Red::AddressLib::ISerializable_Clone,
-    /* type = */ void* (*)(Red::Handle<Red::ISerializable>& aOut,
-                           const Red::Handle<Red::ISerializable>& aObject)>();
+constexpr auto CopyObject = Core::RawFunc<
+    /* addr = */ Red::AddressLib::ObjectTools_CopyObject,
+    /* type = */ void* (*)(Red::Handle<Red::ISerializable> & aOut, Red::SavingContext& aContext)>();
 }
 
-// namespace Raw::IScriptable
-// {
-// constexpr auto CheckClass = Core::RawFunc<
-//     /* addr = */ Red::AddressLib::IScriptable_CheckClass,
-//     /* type = */ void (*)(Red::IScriptable* aContext, Red::CStackFrame*, bool* aRet, Red::CBaseRTTIType*)>();
-//
-// constexpr auto CheckExactClass = Core::RawFunc<
-//     /* addr = */ Red::AddressLib::IScriptable_CheckExactClass,
-//     /* type = */ void (*)(Red::IScriptable* aContext, Red::CStackFrame*, bool* aRet, Red::CBaseRTTIType*)>();
-// }
+namespace Red
+{
+inline Handle<IScriptable> CopyObject(const Handle<ISerializable>& aObject)
+{
+    SavingContext context{aObject};
+    context.deepCopy = true;
+
+    Handle<IScriptable> copy;
+    Raw::ObjectTools::CopyObject(copy, context);
+
+    return copy;
+}
+}

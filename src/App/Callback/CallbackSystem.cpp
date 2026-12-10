@@ -1,10 +1,11 @@
 #include "CallbackSystem.hpp"
-#include "App/Callback/Controllers/ComponentToggleHook.hpp"
+#include "App/Callback/Controllers/ComponentScriptToggleHook.hpp"
 #include "App/Callback/Controllers/EntityAssembleHook.hpp"
 #include "App/Callback/Controllers/EntityAttachHook.hpp"
 #include "App/Callback/Controllers/EntityDetachHook.hpp"
 #include "App/Callback/Controllers/EntityExtractHook.hpp"
-#include "App/Callback/Controllers/EntityRequestComponentsHook.hpp"
+#include "App/Callback/Controllers/EntityInitializeHook.hpp"
+#include "App/Callback/Controllers/EntityReassembleHook.hpp"
 #include "App/Callback/Controllers/EntityUninitializeHook.hpp"
 #include "App/Callback/Controllers/GameSessionController.hpp"
 #include "App/Callback/Controllers/InkSpawningController.hpp"
@@ -15,7 +16,7 @@
 #include "App/Callback/Controllers/VehicleLightControlHook.hpp"
 #include "App/Callback/Events/GameSessionEvent.hpp"
 #include "App/Scripting/ScriptableService.hpp"
-#include "Red/InkSystem.hpp"
+#include "Red/Shared/InkSystem.hpp"
 
 App::CallbackSystem::CallbackSystem()
     : m_restored(false)
@@ -25,11 +26,12 @@ App::CallbackSystem::CallbackSystem()
     RegisterController<InkSpawningController>();
     RegisterController<EntityExtractHook>();
     RegisterController<EntityAssembleHook>();
+    RegisterController<EntityInitializeHook>();
+    RegisterController<EntityReassembleHook>();
     RegisterController<EntityAttachHook>();
     RegisterController<EntityDetachHook>();
-    RegisterController<EntityRequestComponentsHook>();
     RegisterController<EntityUninitializeHook>();
-    RegisterController<ComponentToggleHook>();
+    RegisterController<ComponentScriptToggleHook>();
     RegisterController<VehicleLightControlHook>();
     RegisterController<PlayerSpawnedHook>();
     RegisterController<ResourceLoadHook>();

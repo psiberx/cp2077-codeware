@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityLifecycleEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 
 namespace App
 {
@@ -33,12 +33,12 @@ protected:
             && (!IsHooked<Raw::Entity::Dispose>() || Unhook<Raw::Entity::Dispose>());
     }
 
-    inline static void OnUninitialize(Red::Entity* aEntity)
+    static void OnUninitialize(Red::Entity* aEntity)
     {
         CallbackSystem::Get()->DispatchNativeEvent<EntityLifecycleEvent>(EventName, Red::AsWeakHandle(aEntity));
     }
 
-    inline static void OnDispose(Red::Entity* aEntity)
+    static void OnDispose(Red::Entity* aEntity)
     {
         const auto scene = Raw::Entity::Scene(aEntity);
         const auto status = Raw::Entity::Status(aEntity);

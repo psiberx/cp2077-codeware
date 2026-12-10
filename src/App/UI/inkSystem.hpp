@@ -1,7 +1,7 @@
 #pragma once
 
 #include "App/UI/inkLayerWrapper.hpp"
-#include "Red/InkSystem.hpp"
+#include "Red/Shared/InkSystem.hpp"
 
 namespace App
 {

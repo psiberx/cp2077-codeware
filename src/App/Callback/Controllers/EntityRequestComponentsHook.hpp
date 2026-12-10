@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityLifecycleEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 #include "Red/Puppet.hpp"
 #include "Red/Vehicle.hpp"
 
@@ -52,8 +52,8 @@ protected:
         }
     }
 
-    inline static void OnRequestComponents(Red::Entity* aEntity, uintptr_t a2,
-                                           Red::DynArray<Red::Handle<Red::IComponent>>* aComponents)
+    static void OnRequestComponents(Red::Entity* aEntity, uintptr_t a2,
+                                    Red::DynArray<Red::Handle<Red::IComponent>>* aComponents)
     {
         if (aComponents == &aEntity->components)
         {

@@ -2,18 +2,6 @@
 
 namespace Red
 {
-enum class EntityStatus : uint8_t
-{
-    Undefined = 0,
-    Initializing = 1,
-    Detached = 2,
-    Attaching = 3,
-    Attached = 4,
-    Detaching = 5,
-    Uninitializing = 6,
-    Uninitialized = 7,
-};
-
 struct EntityInitializeRequest
 {
     WorldTransform transform;                                     // 00
@@ -71,11 +59,6 @@ constexpr auto Initialize = Core::RawFunc<
     /* addr = */ Red::AddressLib::Entity_Initialize,
     /* type = */ void (*)(Red::Entity* aEntity, Red::JobQueue& aJobQueue, Red::EntityInitializeRequest* aRequest)>();
 
-constexpr auto RequestComponents = Core::RawFunc<
-    /* addr = */ Red::AddressLib::Entity_RequestComponents,
-    /* type = */ void (*)(Red::Entity* aEntity, uintptr_t a2,
-                          Red::DynArray<Red::Handle<Red::IComponent>>* aComponents)>();
-
 constexpr auto Uninitialize = Core::RawFunc<
     /* addr = */ Red::AddressLib::Entity_Uninitialize,
     /* type = */ void (*)(Red::Entity* aEntity)>();
@@ -96,17 +79,21 @@ constexpr auto ResolveRecordID = Core::RawFunc<
     /* addr = */ Red::AddressLib::Entity_ResolveRecordID,
     /* type = */ void (*)(Red::Entity* aEntity, Red::TweakDBID& aOut,
                           Red::populationPopulationSpawnParameter* aParam)>();
-
-// constexpr auto GetComponents = Core::RawFunc<
-//     /* addr = */ Red::AddressLib::Entity_GetComponents,
-//     /* type = */ Red::DynArray<Red::Handle<Red::IComponent>>& (*)(Red::Entity* aEntity)>();
 }
 
 namespace Raw::IComponent
 {
-constexpr auto Toggle = Core::RawFunc<
-    /* addr = */ Red::AddressLib::IComponent_Toggle,
-    /* type = */ void (*)(Red::IComponent* aComponent, bool aEnabled)>();
+constexpr auto UpdateRenderer = Core::RawVFunc<
+    /* offset = */ 0x280,
+    /* type = */ void (Red::IComponent::*)()>();
+
+constexpr auto ScriptToggle = Core::RawFunc<
+    /* addr = */ Red::AddressLib::IComponent_ScriptToggle,
+    /* type = */ void (*)(Red::IComponent* aComponent, Red::CStackFrame* aFrame, void* aRet, Red::IType* aRetType)>();
+
+// constexpr auto Toggle = Core::RawFunc<
+//     /* addr = */ Red::AddressLib::IComponent_Toggle,
+//     /* type = */ void (*)(Red::IComponent* aComponent, bool aEnabled)>();
 }
 
 namespace Raw::IPlacedComponent

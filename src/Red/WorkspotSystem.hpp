@@ -7,5 +7,5 @@ using InstanceMap = Core::OffsetPtr<0x70, Red::HashMap<uint64_t, Red::workWorksp
 
 constexpr auto GetWorkspotInstance = Core::RawFunc<
     /* addr = */ Red::AddressLib::WorkspotSystem_GetWorkspotInstance,
-    /* type = */ Red::workWorkspotInstance* (*)(Red::workWorkspotSystem* aSystem, const Red::EntityID& aEntityID)>();
+    /* type = */ Red::workWorkspotInstance* (*)(Red::workWorkspotSystem* aSystem, Red::EntityID aEntityID)>();
 }

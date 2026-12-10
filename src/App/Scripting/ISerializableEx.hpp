@@ -23,9 +23,7 @@ struct ISerializableEx : Red::ISerializable
 
     Red::Handle<Red::ISerializable> Clone()
     {
-        Red::Handle<Red::ISerializable> clone;
-        Raw::ISerializable::Clone(clone, Red::ToHandle(this));
-        return clone;
+        return Red::CopyObject(Red::ToHandle(this));
     }
 
     void ProcessPostLoad(Red::Optional<bool> aDisablePreInitialization)

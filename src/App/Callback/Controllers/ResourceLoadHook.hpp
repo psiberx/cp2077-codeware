@@ -31,30 +31,30 @@ public:
 protected:
     bool OnActivateHook() override
     {
-        return (IsHooked<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>() ||
-                HookBefore<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>(&OnSchedulePostLoadJobs)) &&
+        return (IsHooked<Raw::RuntimeTables::LoadExports>() ||
+                HookBefore<Raw::RuntimeTables::LoadExports>(&OnLoadExports)) &&
                (IsHooked<Raw::SoundBankManager::ReadSoundBanksJson>() ||
                 HookAfter<Raw::SoundBankManager::ReadSoundBanksJson>(&OnReadSoundBanksJson));
     }
 
     bool OnDeactivateHook() override
     {
-        return (!IsHooked<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>() ||
-                Unhook<Raw::BinaryLoaderAsyncContext::SchedulePostLoadJobs>()) &&
+        return (!IsHooked<Raw::RuntimeTables::LoadExports>() ||
+                Unhook<Raw::RuntimeTables::LoadExports>()) &&
                (!IsHooked<Raw::SoundBankManager::ReadSoundBanksJson>() ||
                 Unhook<Raw::SoundBankManager::ReadSoundBanksJson>());
     }
 
-    inline static void OnSchedulePostLoadJobs(uint64_t a1, uint8_t a2, uint64_t a3, uint64_t a4,
-                                              Red::BinaryLoaderAsyncContext** aCaptures)
+    static void OnLoadExports(Red::RuntimeTables* aRuntimeTables, uint64_t a2, Red::IFile& aFile, Red::JobHandle& aJob,
+                              Red::LoadingContext& aContext, Red::FileTables& aFileTables, Red::LoadingResult& aResult,
+                              Red::AsyncSourceReadBuffer& aReadBuffer)
     {
-        auto* jobQueue = reinterpret_cast<Red::JobQueue*>(a3 - offsetof(Red::JobQueue, unk10));
-        auto* serializer = *aCaptures;
-
-        jobQueue->Dispatch([serializer](const Red::JobGroup& aJobGroup) {
-            if (!serializer->result.roots.IsEmpty())
+        Red::JobQueue jobQueue;
+        jobQueue.Wait(aJob);
+        jobQueue.Dispatch([aResult](const Red::JobGroup& aJobGroup) {
+            if (!aResult.roots.IsEmpty())
             {
-                for (const auto& serializable : serializer->result.roots)
+                for (const auto& serializable : aResult.roots)
                 {
                     if (const auto& resource = Red::Cast<Red::CResource>(serializable))
                     {
@@ -63,9 +63,11 @@ protected:
                 }
             }
         });
+
+        aJob = jobQueue.Capture();
     }
 
-    inline static void OnReadSoundBanksJson(void* aManager)
+    static void OnReadSoundBanksJson(void* aManager)
     {
         auto& registeredBanks = Red::SoundBankManager::RegisteredBanks::Ref(aManager);
 

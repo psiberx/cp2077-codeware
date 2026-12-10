@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Red/Mesh.hpp"
-#include "Red/Rendering.hpp"
 
 namespace App
 {
@@ -30,12 +29,7 @@ struct MeshAppearanceEx : Red::meshMeshAppearance
 
         std::scoped_lock _(materialLock);
 
-        if (materialPtr.data)
-        {
-            Raw::RenderData::Release(materialPtr.data);
-            materialPtr.data = nullptr;
-        }
-
+        materialPtr = {};
         materialMap.Clear();
         materialCached = false;
     }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "App/Callback/Events/KeyInputEvent.hpp"
-#include "Red/Input.hpp"
+#include "Red/Shared/RawInput.hpp"
 
 namespace App
 {

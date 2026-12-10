@@ -1,6 +1,7 @@
 #include "WidgetSpawningService.hpp"
 #include "App/Callback/CallbackSystem.hpp"
 #include "App/Callback/Events/InkWidgetSpawnEvent.hpp"
+#include "Red/Shared/InkSystem.hpp"
 
 namespace
 {
@@ -18,6 +19,8 @@ void App::WidgetSpawningService::OnBootstrap()
     Hook<Raw::InkWidgetLibrary::AsyncSpawnFromExternal>(&OnAsyncSpawnExternal).OrThrow();
     Hook<Raw::InkWidgetLibrary::FindExternalLibrary>(&OnFindExternalLibrary).OrThrow();
     HookBefore<Raw::InkSpawner::FinishAsyncSpawn>(&OnFinishAsyncSpawn).OrThrow();
+
+    Raw::inkSystem::ControllerInjection::Set(false);
 }
 
 void App::WidgetSpawningService::OnShutdown()
@@ -98,14 +101,13 @@ bool App::WidgetSpawningService::OnAsyncSpawnLocal(Red::inkWidgetLibraryResource
 bool App::WidgetSpawningService::OnAsyncSpawnExternal(Red::inkWidgetLibraryResource* aLibrary,
                                                       Red::InkSpawningInfo& aSpawningInfo,
                                                       Red::ResourcePath aExternalPath,
-                                                      Red::CName aItemName,
-                                                      bool aFlag)
+                                                      Red::CName aItemName)
 {
     if (aExternalPath && aLibrary->path != aExternalPath)
     {
         if (auto externalLibrary = ResolveDependency(aLibrary, aExternalPath))
         {
-            return OnAsyncSpawnLocal(externalLibrary, aSpawningInfo, aItemName, aFlag);
+            return OnAsyncSpawnLocal(externalLibrary, aSpawningInfo, aItemName, false);
         }
     }
 

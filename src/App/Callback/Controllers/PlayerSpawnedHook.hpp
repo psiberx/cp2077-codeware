@@ -29,7 +29,7 @@ protected:
         return !IsHooked<Raw::PlayerSystem::OnPlayerSpawned>() || Unhook<Raw::PlayerSystem::OnPlayerSpawned>();
     }
 
-    inline static void OnPlayerSpawned()
+    static void OnPlayerSpawned()
     {
         auto callbackSystem = CallbackSystem::Get();
         if (!callbackSystem->IsRestored())

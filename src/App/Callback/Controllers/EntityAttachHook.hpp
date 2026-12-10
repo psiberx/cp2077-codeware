@@ -4,7 +4,7 @@
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/EntityLifecycleEvent.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
-#include "Red/Entity.hpp"
+#include "Red/Shared/Entity.hpp"
 
 namespace App
 {
@@ -43,7 +43,7 @@ protected:
         return !IsHooked<Raw::Entity::Attach>() || Unhook<Raw::Entity::Attach>();
     }
 
-    inline static void OnAttach(Red::Entity* aEntity, uintptr_t a2)
+    static void OnAttach(Red::Entity* aEntity, uintptr_t a2)
     {
         CallbackSystem::Get()->DispatchNativeEvent<EntityLifecycleEvent>(EventName, Red::AsWeakHandle(aEntity));
 

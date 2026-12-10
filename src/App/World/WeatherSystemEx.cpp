@@ -40,10 +40,8 @@ Red::Handle<Red::worldEnvironmentDefinition> App::WeatherSystemEx::GetEnvironmen
     if (!system)
         return {};
 
-    Red::Handle<Red::worldEnvironmentDefinition> definition;
-    Raw::RuntimeSystemWeather::GetEnvironmentDefinition(system, definition);
-
-    return definition;
+    auto* environmentSystem = Raw::RuntimeSystemWeather::EnvironmentSystem::Ref(system);
+    return Raw::RuntimeSystemEnvironment::EnvironmentDefinition::Ref(environmentSystem);
 }
 
 Red::Handle<Red::worldWeatherState> App::WeatherSystemEx::GetWeatherState()
@@ -53,8 +51,12 @@ Red::Handle<Red::worldWeatherState> App::WeatherSystemEx::GetWeatherState()
     if (!system)
         return {};
 
+    auto index = Raw::RuntimeSystemWeather::ForceWeather::Ref(system)
+        ? Raw::RuntimeSystemWeather::ForcedStateIndex::Ref(system)
+        : Raw::RuntimeSystemWeather::CurrentStateIndex::Ref(system);
+
     Red::Handle<Red::worldWeatherState> state;
-    Raw::RuntimeSystemWeather::GetWeatherState(system, state);
+    Raw::RuntimeSystemWeather::GetWeatherStateByIndex(system, state, index);
 
     return state;
 }
