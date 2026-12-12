@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/Scripting.hpp"
+#include "Red/Shared/ISerializable.hpp"
 
 namespace App
 {

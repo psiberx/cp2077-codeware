@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/Mesh.hpp"
+#include "Red/Shared/Mesh.hpp"
 
 namespace App
 {

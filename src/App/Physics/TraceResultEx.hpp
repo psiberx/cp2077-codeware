@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/Physics.hpp"
+#include "Red/Shared/Physics.hpp"
 
 namespace App
 {
@@ -8,11 +8,9 @@ struct TraceResultEx : Red::TraceResult
 {
     Red::Handle<Red::ISerializable> GetHitObject()
     {
-        auto& resultID = Raw::PhysicsTraceResult::ResultID::Ref(this);
-
         for (uint32_t i = 0; i < 2; ++i)
         {
-            auto object = Raw::PhysicsTraceResult::GetHitObject(resultID, i);
+            auto object = Raw::PhysicsProxy::GetHitObject(proxyID, i);
 
             if (object)
             {
@@ -25,11 +23,9 @@ struct TraceResultEx : Red::TraceResult
 
     Red::Handle<Red::Entity> GetHitEntity()
     {
-        auto& resultID = Raw::PhysicsTraceResult::ResultID::Ref(this);
-
         for (uint32_t i = 0; i < 2; ++i)
         {
-            auto object = Raw::PhysicsTraceResult::GetHitObject(resultID, i);
+            auto object = Raw::PhysicsProxy::GetHitObject(proxyID, i);
 
             if (auto& entity = Red::Cast<Red::Entity>(object))
             {

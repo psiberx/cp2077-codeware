@@ -1,7 +1,7 @@
 #include "ComponentWrapper.hpp"
 #include "App/Mesh/MeshAppearanceEx.hpp"
 #include "Core/Facades/Log.hpp"
-#include "Red/Mesh.hpp"
+#include "Red/Shared/Mesh.hpp"
 
 namespace
 {
