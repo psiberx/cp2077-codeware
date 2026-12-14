@@ -32,7 +32,7 @@ protected:
     bool OnActivateHook() override
     {
         return (IsHooked<Raw::RuntimeTables::LoadExports>() ||
-                HookBefore<Raw::RuntimeTables::LoadExports>(&OnLoadExports)) &&
+                HookAfter<Raw::RuntimeTables::LoadExports>(&OnLoadExports)) &&
                (IsHooked<Raw::SoundBankManager::ReadSoundBanksJson>() ||
                 HookAfter<Raw::SoundBankManager::ReadSoundBanksJson>(&OnReadSoundBanksJson));
     }
