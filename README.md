@@ -6,14 +6,14 @@ Codeware is a library and framework for creating redscript and Cyber Engine Twea
 
 ### Compatibility
 
-- Cyberpunk 2077 2.5
+- Cyberpunk 2077 2.51
 - [redscript](https://github.com/jac3km4/redscript) 0.5.32+
-- [Cyber Engine Tweaks](https://github.com/yamashi/CyberEngineTweaks) 1.38.0+
+- [Cyber Engine Tweaks](https://github.com/yamashi/CyberEngineTweaks) 1.39.0+
 
 ### Installation
 
 1. Install requirements:
-   - [RED4ext](https://docs.red4ext.com/getting-started/installing-red4ext) 1.31.0+
+   - [RED4ext](https://docs.red4ext.com/getting-started/installing-red4ext) 1.32.0+
 2. Extract the release archive `Codeware-x.x.x.zip` into the Cyberpunk 2077 directory.
 
 ## Documentation
