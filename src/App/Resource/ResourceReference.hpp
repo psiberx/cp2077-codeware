@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Depot/ResourceToken.hpp"
+#include "App/Resource/ResourceToken.hpp"
 #include "App/Shared/ResourcePathRegistry.hpp"
 #include "Core/Facades/Container.hpp"
 

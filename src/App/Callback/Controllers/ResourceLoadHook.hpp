@@ -3,7 +3,7 @@
 #include "App/Callback/CallbackSystem.hpp"
 #include "App/Callback/CallbackSystemController.hpp"
 #include "App/Callback/Events/ResourceEvent.hpp"
-#include "App/Depot/SoundBanksJson.hpp"
+#include "App/Resource/SoundBanksJson.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Red/AudioSystem.hpp"
 #include "Red/Shared/Serialization.hpp"

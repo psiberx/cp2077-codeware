@@ -1,7 +1,7 @@
 #pragma once
 
-#include "App/Depot/ResourceDepotService.hpp"
-#include "App/Depot/ResourceToken.hpp"
+#include "App/Resource/ResourceDepotService.hpp"
+#include "App/Resource/ResourceToken.hpp"
 #include "Core/Facades/Container.hpp"
 #include "Red/ResourceBank.hpp"
 

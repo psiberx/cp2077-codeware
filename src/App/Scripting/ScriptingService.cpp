@@ -1,6 +1,6 @@
 #include "ScriptingService.hpp"
-#include "App/Depot/ResourceReference.hpp"
 #include "App/Engine/CurveData.hpp"
+#include "App/Resource/ResourceReference.hpp"
 
 namespace
 {
