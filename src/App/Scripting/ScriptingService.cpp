@@ -133,11 +133,6 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
         }
         else
         {
-            for (auto& prop : classDef->properties)
-            {
-                prop->flags.b01 = 1;
-            }
-
             if (!classDef->flags.isStruct)
             {
                 auto parentDef = classDef->parent;
