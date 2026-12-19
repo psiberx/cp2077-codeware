@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/ScriptBundle.hpp"
+#include "Shared/ScriptBundle.hpp"
 
 namespace Raw::CClass
 {
@@ -22,13 +22,6 @@ constexpr auto ValidateProperty = Core::RawFunc<
 constexpr auto CompareType = Core::RawFunc<
     /* addr = */ Red::AddressLib::ScriptValidator_CompareType,
     /* type = */ bool (*)(Red::CBaseRTTIType* aNativeType, Red::ScriptType* aScriptType)>();
-}
-
-namespace Raw::ScriptBundle
-{
-constexpr auto Destruct = Core::RawFunc<
-    /* addr = */ Red::AddressLib::ScriptBundle_dtor,
-    /* type = */ void (*)(Red::ScriptBundle* aBundle)>();
 }
 
 namespace Raw::ScriptOpCodes

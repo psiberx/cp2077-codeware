@@ -1,6 +1,10 @@
 #include "ScriptingService.hpp"
 #include "App/Engine/CurveData.hpp"
 #include "App/Resource/ResourceReference.hpp"
+#include "App/Scripting/ScriptableServiceContainer.hpp"
+#include "Red/GameFramework.hpp"
+#include "Red/GameInstance.hpp"
+#include "Red/Scripting.hpp"
 
 namespace
 {
@@ -53,8 +57,15 @@ void App::ScriptingService::OnBootstrap()
     Hook<Raw::GetScriptGameInstance>(&GetScriptGameInstance).OrThrow();
 }
 
-void App::ScriptingService::OnInitializeScripts()
+void App::ScriptingService::OnInitializeScripts(Red::ScriptBundle* aBundle)
 {
+    if (aBundle->baseBundle)
+    {
+        return;
+    }
+
+    Red::ResetResolvedFunctionCache();
+
     if (Red::CRTTISystem::Get()->GetFunction("InitializeScripts;"))
     {
         ScriptableServiceContainer::Get()->OnInitializeScripts();
@@ -68,6 +79,11 @@ void App::ScriptingService::OnInitializeGameInstance()
 
 void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundle* aBundle, void* aReport)
 {
+    if (aBundle->baseBundle)
+    {
+        return;
+    }
+
     Red::GetClass<gameuiBaseUIDataTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
     Red::GetClass<scnChatterTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
 

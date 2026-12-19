@@ -1,12 +1,9 @@
 #pragma once
 
-#include "App/Scripting/ScriptableServiceContainer.hpp"
 #include "Core/Foundation/Feature.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Core/Logging/LoggingAgent.hpp"
-#include "Red/GameFramework.hpp"
-#include "Red/GameInstance.hpp"
-#include "Red/Scripting.hpp"
+#include "Red/Shared/ScriptBundle.hpp"
 
 namespace App
 {
@@ -21,7 +18,7 @@ public:
 protected:
     void OnBootstrap() override;
 
-    static void OnInitializeScripts();
+    static void OnInitializeScripts(Red::ScriptBundle* aBundle);
     static void OnInitializeGameInstance();
     static void OnCreateInstance(Red::IScriptable*& aInstance, Red::CClass* aClass, uint64_t, bool);
     static void OnValidateScripts(void* aValidator, Red::ScriptBundle* aBundle, void* aReport);
