@@ -3,6 +3,7 @@
 #include "Core/Foundation/Feature.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Core/Logging/LoggingAgent.hpp"
+#include "Red/Localization.hpp"
 
 namespace App
 {
@@ -16,6 +17,7 @@ protected:
 
     static void OnLoadTexts(Red::Handle<Red::localizationPersistenceOnScreenEntries>& aOnScreens,
                             Red::ResourcePath aPath);
+    static void OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext);
 
     static void MergeTextEntry(Red::DynArray<Red::localizationPersistenceOnScreenEntry>& aFinalList,
                                Red::localizationPersistenceOnScreenEntry& aTextEntry,

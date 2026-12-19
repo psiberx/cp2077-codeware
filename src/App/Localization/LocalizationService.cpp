@@ -1,10 +1,11 @@
 #include "LocalizationService.hpp"
 #include "App/Localization/Language.hpp"
-#include "Red/Localization.hpp"
+#include "App/Shared/ResourcePathRegistry.hpp"
 
 void App::LocalizationService::OnBootstrap()
 {
     HookAfter<Raw::Localization::LoadTexts>(&LocalizationService::OnLoadTexts).OrThrow();
+    HookBefore<Raw::Localization::LoadTextsAsync>(&LocalizationService::OnLoadTextsAsync).OrThrow();
 }
 
 void App::LocalizationService::OnLoadTexts(Red::Handle<Red::localizationPersistenceOnScreenEntries>& aOnScreens,
@@ -67,6 +68,22 @@ void App::LocalizationService::OnLoadTexts(Red::Handle<Red::localizationPersiste
 
         textEntry.primaryKey = Red::FNV1a64(textEntry.secondaryKey.c_str());
         MergeTextEntry(finalTextEntries, textEntry, textEntryKeyMap);
+    }
+}
+
+void App::LocalizationService::OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext)
+{
+    for (const auto& token : aContext->tokens)
+    {
+        if (!token->IsLoaded())
+        {
+            continue;
+        }
+
+        if (auto entries = Red::Cast<Red::localizationPersistenceOnScreenEntries>(token->resource->root))
+        {
+            OnLoadTexts(entries, token->path);
+        }
     }
 }
 
