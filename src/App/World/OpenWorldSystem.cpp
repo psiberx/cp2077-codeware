@@ -4,7 +4,7 @@
 #include "Red/JournalManager.hpp"
 #include "Red/MappinSystem.hpp"
 #include "Red/Shared/NodeRef.hpp"
-#include "Red/TweakDB.hpp"
+#include "Red/Shared/TweakDB.hpp"
 
 void App::OpenWorldSystem::OnWorldAttached(Red::world::RuntimeScene*)
 {

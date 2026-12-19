@@ -1,7 +1,7 @@
 #include "DynamicEntitySystem.hpp"
 #include "Red/RuntimeScene.hpp"
+#include "Red/Shared/TweakDB.hpp"
 #include "Red/TagSystem.hpp"
-#include "Red/TweakDB.hpp"
 
 namespace
 {

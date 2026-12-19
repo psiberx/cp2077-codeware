@@ -250,6 +250,8 @@
 #include <RED4ext/Scripting/Natives/Generated/world/WeatherState.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/WeatherStateTransition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/ui/WorldLayerWidget.hpp>
+#include <RED4ext/Scripting/Natives/Generated/localization/PersistenceSubtitleMap.hpp>
+#include <RED4ext/Scripting/Natives/Generated/anim/LipsyncMapping.hpp>
 #include <RED4ext/Scripting/Natives/ScriptGameInstance.hpp>
 #include <RED4ext/SpinLock.hpp>
 #include <RED4ext/StringView.hpp>

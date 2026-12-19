@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/TweakDB.hpp"
+#include "Red/Shared/TweakDB.hpp"
 #include "Red/WardrobeSystem.hpp"
 
 namespace App

@@ -3,7 +3,7 @@
 #include "App/Quest/QuestPhaseGraphBuilder.hpp"
 #include "App/World/DistrictResolver.hpp"
 #include "Red/Shared/NodeRef.hpp"
-#include "Red/TweakDB.hpp"
+#include "Red/Shared/TweakDB.hpp"
 
 namespace
 {

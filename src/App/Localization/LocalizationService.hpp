@@ -3,7 +3,7 @@
 #include "Core/Foundation/Feature.hpp"
 #include "Core/Hooking/HookingAgent.hpp"
 #include "Core/Logging/LoggingAgent.hpp"
-#include "Red/Localization.hpp"
+#include "Red/Shared/Localization.hpp"
 
 namespace App
 {

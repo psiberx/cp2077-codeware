@@ -1,5 +1,4 @@
 #include "LocalizationService.hpp"
-#include "App/Localization/Language.hpp"
 #include "App/Shared/ResourcePathRegistry.hpp"
 
 void App::LocalizationService::OnBootstrap()
@@ -11,7 +10,7 @@ void App::LocalizationService::OnBootstrap()
 void App::LocalizationService::OnLoadTexts(Red::Handle<Red::localizationPersistenceOnScreenEntries>& aOnScreens,
                                            Red::ResourcePath aPath)
 {
-    const auto language = Language::ResolveFromTextResource(aPath);
+    const auto language = Red::ResolveLangaugeFromResource(aPath);
 
     if (language.IsNone())
         return;
