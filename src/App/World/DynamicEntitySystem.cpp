@@ -272,10 +272,9 @@ bool App::DynamicEntitySystem::SpawnFromEntityState(const App::DynamicEntityStat
 
 bool App::DynamicEntitySystem::DespawnFromEntityState(const App::DynamicEntityStatePtr& aEntityState)
 {
-    if (auto entityStub = aEntityState->ExtractStub())
+    if (aEntityState->entityStub)
     {
         m_populationSystem->RemoveEntity(aEntityState->entityID, 0);
-        m_entityStubSystem->DeleteStub(std::move(entityStub));
 
         return true;
     }
@@ -336,6 +335,11 @@ void App::DynamicEntitySystem::AddEntityState(const App::DynamicEntityStatePtr& 
 
 void App::DynamicEntitySystem::RemoveEntityState(const App::DynamicEntityStatePtr& aEntityState)
 {
+    if (auto entityStub = aEntityState->ExtractStub())
+    {
+        m_entityStubSystem->DeleteStub(std::move(entityStub));
+    }
+
     std::scoped_lock _(m_entityStatesLock, m_entityTagsLock);
 
     for (const auto& tag : aEntityState->entitySpec->tags)
