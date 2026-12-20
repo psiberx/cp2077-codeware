@@ -129,12 +129,14 @@ void App::DynamicEntitySystem::OnEntitySpawnerEvent(Red::gameEntitySpawnerEventT
         auto entityState = FindEntityState(aEntityID);
         if (entityState)
         {
-            std::shared_lock _(entityState->entityLock);
-
-            if (entityState->deleted)
             {
-                RemoveEntityState(entityState);
+                std::shared_lock _(entityState->entityLock);
+
+                if (!entityState->deleted)
+                    return;
             }
+
+            RemoveEntityState(entityState);
         }
     }
 }
