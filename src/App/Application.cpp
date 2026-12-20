@@ -7,6 +7,7 @@
 #include "App/Quest/QuestPhaseRegistry.hpp"
 #include "App/Resource/ResourceDepotService.hpp"
 #include "App/Scripting/ScriptingService.hpp"
+#include "App/Scripting/ScriptHotLoadPatch.hpp"
 #include "App/Shared/ResourcePathRegistry.hpp"
 #include "App/Shared/SerializationService.hpp"
 #include "App/UI/WidgetBuildingService.hpp"
@@ -39,6 +40,7 @@ App::Application::Application(HMODULE aHandle, const RED4ext::v1::Sdk* aSdk)
     Register<App::ResourcePathRegistry>(Env::KnownHashesPath());
     Register<App::SerializationService>();
     Register<App::ScriptingService>(Env::PersistentDir());
+    Register<App::ScriptHotLoadPatch>();
     Register<App::ResourceDepotService>(Env::DepotDir());
     Register<App::LocalizationService>();
     Register<App::PersistencyService>();
