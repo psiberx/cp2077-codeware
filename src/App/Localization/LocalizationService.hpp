@@ -17,7 +17,7 @@ protected:
 
     static void OnLoadTexts(Red::Handle<Red::localizationPersistenceOnScreenEntries>& aOnScreens,
                             Red::ResourcePath aPath);
-    static void OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext);
+    static void OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext, const Red::JobGroup& aJobGroup);
 
     static void MergeTextEntry(Red::DynArray<Red::localizationPersistenceOnScreenEntry>& aFinalList,
                                Red::localizationPersistenceOnScreenEntry& aTextEntry,

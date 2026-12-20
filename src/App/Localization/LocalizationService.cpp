@@ -4,13 +4,13 @@
 void App::LocalizationService::OnBootstrap()
 {
     HookAfter<Raw::Localization::LoadTexts>(&LocalizationService::OnLoadTexts).OrThrow();
-    HookBefore<Raw::Localization::LoadTextsAsync>(&LocalizationService::OnLoadTextsAsync).OrThrow();
+    HookBefore<Raw::Localization::LoadTextsJob>(&LocalizationService::OnLoadTextsAsync).OrThrow();
 }
 
 void App::LocalizationService::OnLoadTexts(Red::Handle<Red::localizationPersistenceOnScreenEntries>& aOnScreens,
                                            Red::ResourcePath aPath)
 {
-    const auto language = Red::ResolveLangaugeFromResource(aPath);
+    const auto language = Red::ResolveLanguageFromResource(aPath);
 
     if (language.IsNone())
         return;
@@ -70,7 +70,7 @@ void App::LocalizationService::OnLoadTexts(Red::Handle<Red::localizationPersiste
     }
 }
 
-void App::LocalizationService::OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext)
+void App::LocalizationService::OnLoadTextsAsync(Red::OnScreensRepositoryAsyncContext* aContext, const Red::JobGroup&)
 {
     for (const auto& token : aContext->tokens)
     {
