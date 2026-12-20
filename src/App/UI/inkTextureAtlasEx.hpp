@@ -1,7 +1,7 @@
 #pragma once
 
 #include "App/Utils/FileSystem.hpp"
-#include "Red/Shared/InkCore.hpp"
+#include "Red/Shared/InkAtlas.hpp"
 
 namespace App
 {

@@ -228,7 +228,8 @@ constexpr uint32_t JournalTree_ProcessJournalIndex = 2052144225; // symbol: game
 
 constexpr uint32_t Localization_LoadLipsyncs = 1488657506; // symbol: scn::SceneInstanceResources::LoadLipsyncMapping
 constexpr uint32_t Localization_LoadOnScreens = 3550098299;
-constexpr uint32_t Localization_LoadOnScreensAsync = 5051791;
+constexpr uint32_t Localization_LoadOnScreensAsync = 1898327480; // symbol: localizationPersistence::OnScreensRepositoryBase::LoadAsync
+constexpr uint32_t Localization_LoadOnScreensJob = 2343970148;
 constexpr uint32_t Localization_LoadSubtitles = 772484645;
 constexpr uint32_t Localization_LoadVoiceOvers = 4223669659;
 
@@ -326,6 +327,8 @@ constexpr uint32_t ScriptBinder_CreateProperties = 3630769678; // symbol: CScrip
 constexpr uint32_t ScriptBinder_ResolveNatives = 2952800760; // symbol: CScriptDataBinder::ResolveImports
 constexpr uint32_t ScriptBinder_ResolveTypes = 1666326197; // symbol: CScriptDataBinder::ResolveTypeRefs
 constexpr uint32_t ScriptBinder_TranslateBytecode = 465573805; // symbol: CScriptDataBinder::LoadOpcodes
+constexpr uint32_t ScriptBinder_BindBaseScripts = 2053055832;
+constexpr uint32_t ScriptBinder_BindModdedScripts = 2335911924;
 
 constexpr uint32_t ScriptBundle_Collect = 1354309996; // symbol: CScriptedDataEnvironment::GetAllObjects
 constexpr uint32_t ScriptBundle_ctor = 3991604425; // symbol: CScriptedDataEnvironment::CScriptedDataEnvironment
