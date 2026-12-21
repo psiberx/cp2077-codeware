@@ -36,6 +36,7 @@
 #include <RED4ext/Scripting/Natives/Generated/CDistantLightsResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CMaterialInstance.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CMesh.hpp>
+#include <RED4ext/Scripting/Natives/Generated/CParticleSystem.hpp>
 #include <RED4ext/Scripting/Natives/Generated/CResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/DynamicTexture.hpp>
 #include <RED4ext/Scripting/Natives/Generated/EInputKey.hpp>
@@ -49,6 +50,7 @@
 #include <RED4ext/Scripting/Natives/Generated/STextureGroupSetup.hpp>
 #include <RED4ext/Scripting/Natives/Generated/Transform.hpp>
 #include <RED4ext/Scripting/Natives/Generated/Vector4.hpp>
+#include <RED4ext/Scripting/Natives/Generated/anim/LipsyncMapping.hpp>
 #include <RED4ext/Scripting/Natives/Generated/appearance/AppearanceDefinition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/appearance/AppearanceResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/audio/DialogLineEventData.hpp>
@@ -159,6 +161,7 @@
 #include <RED4ext/Scripting/Natives/Generated/ink/anim/Sequence.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ink/anim/SequenceTargetInfo.hpp>
 #include <RED4ext/Scripting/Natives/Generated/localization/PersistenceOnScreenEntries.hpp>
+#include <RED4ext/Scripting/Natives/Generated/localization/PersistenceSubtitleMap.hpp>
 #include <RED4ext/Scripting/Natives/Generated/mesh/MeshAppearance.hpp>
 #include <RED4ext/Scripting/Natives/Generated/mesh/MeshParameter.hpp>
 #include <RED4ext/Scripting/Natives/Generated/net/PeerID.hpp>
@@ -233,6 +236,7 @@
 #include <RED4ext/Scripting/Natives/Generated/world/CookedStaticMeshNode.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/EnvironmentAreaParameters.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/EnvironmentDefinition.hpp>
+#include <RED4ext/Scripting/Natives/Generated/world/FoliageCompiledResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/GlobalNodeID.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/INodeInstance.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/InstancedDestructibleMeshNode.hpp>
@@ -250,8 +254,6 @@
 #include <RED4ext/Scripting/Natives/Generated/world/WeatherState.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/WeatherStateTransition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/world/ui/WorldLayerWidget.hpp>
-#include <RED4ext/Scripting/Natives/Generated/localization/PersistenceSubtitleMap.hpp>
-#include <RED4ext/Scripting/Natives/Generated/anim/LipsyncMapping.hpp>
 #include <RED4ext/Scripting/Natives/ScriptGameInstance.hpp>
 #include <RED4ext/SpinLock.hpp>
 #include <RED4ext/StringView.hpp>

@@ -104,7 +104,7 @@ constexpr auto ResetCommunity = Core::RawVFunc<
 
 constexpr auto GetCommunity = Core::RawVFunc<
     /* addr = */ 0x228,
-    /* type = */ void* (Red::ICommunitySystem::*)(Red::WeakPtr<Red::Community>& aOut, 
+    /* type = */ void* (Red::ICommunitySystem::*)(Red::WeakPtr<Red::Community>& aOut,
                                                   const uint64_t& aCommunityID)>();
 
 constexpr auto ActivateSpawner = Core::RawVFunc<

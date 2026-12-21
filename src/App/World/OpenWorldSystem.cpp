@@ -1,8 +1,8 @@
 #include "OpenWorldSystem.hpp"
 #include "Core/Facades/Container.hpp"
-#include "Red/CommunitySystem.hpp"
 #include "Red/JournalManager.hpp"
 #include "Red/MappinSystem.hpp"
+#include "Red/Shared/CommunitySystem.hpp"
 #include "Red/Shared/NodeRef.hpp"
 #include "Red/Shared/TweakDB.hpp"
 

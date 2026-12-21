@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Red/CommunitySystem.hpp"
+#include "Red/Shared/CommunitySystem.hpp"
 
 namespace App
 {
