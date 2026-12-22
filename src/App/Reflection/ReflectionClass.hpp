@@ -108,14 +108,14 @@ struct ReflectionClass : ReflectionType
         return m_class->flags.isAbstract;
     }
 
-    [[nodiscard]] bool IsA(Red::CName aBase) const
+    [[nodiscard]] bool IsSame(Red::CName aBase) const
     {
-        return Red::IsInstanceOf(m_class, aBase);
+        return Red::IsSame(m_class, aBase);
     }
 
     [[nodiscard]] Red::Handle<Red::ISerializable> MakeHandle() const
     {
-        if (!Red::IsInstanceOf<Red::ISerializable>(m_class))
+        if (!Red::IsSame<Red::ISerializable>(m_class))
             return {};
 
         return Red::ToHandle<Red::ISerializable>(m_class->CreateInstance(true));
@@ -140,6 +140,6 @@ RTTI_DEFINE_CLASS(App::ReflectionClass, {
     RTTI_METHOD(GetStaticFunctions);
     RTTI_METHOD(IsNative);
     RTTI_METHOD(IsAbstract);
-    RTTI_METHOD(IsA);
+    RTTI_METHOD(IsSame);
     RTTI_METHOD(MakeHandle);
 });
