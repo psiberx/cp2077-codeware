@@ -43,9 +43,9 @@ public:
 
     void operator()(const Red::Handle<CallbackSystemEvent>& aEvent)
     {
-        std::unique_lock sync(callbackLock);
+        std::scoped_lock sync(callbackLock);
 
-        if (!registered || !valid)
+        if (!registered.load(std::memory_order_relaxed) || !valid)
         {
             return;
         }
@@ -92,7 +92,7 @@ public:
 
             if (runMode == CallbackRunMode::Once || runMode == CallbackRunMode::OncePerTarget)
             {
-                registered = false;
+                registered.store(false, std::memory_order_relaxed);
             }
         }
     }
@@ -135,7 +135,7 @@ public:
 
     [[nodiscard]] bool IsRegistered() const
     {
-        return registered;
+        return registered.load(std::memory_order_relaxed);
     }
 
     Red::Handle<CallbackSystemHandler> AddTarget(const Red::Handle<CallbackSystemTarget>& aTarget)
@@ -185,7 +185,7 @@ public:
 
     void Unregister()
     {
-        registered = false;
+        registered.store(false, std::memory_order_relaxed);
     }
 
 private:
@@ -216,8 +216,8 @@ private:
     Core::Vector<Red::Handle<CallbackSystemTarget>> targets;
     bool targeted{false};
 
-    Red::SharedSpinLock callbackLock;
-    bool registered{true};
+    std::recursive_mutex callbackLock;
+    std::atomic<bool> registered{true};
     bool valid{true};
 
     RTTI_IMPL_TYPEINFO(App::CallbackSystemHandler);
