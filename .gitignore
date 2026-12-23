@@ -2,12 +2,11 @@
 /.vs
 /.vscode
 /.xmake
-/build
+/build/*
+!/build/config/
 /dev
 /src/App/Staging
-/src/App/Project.hpp
-/src/App/Version.rc
 ~$*
-*.local.md
+*.local.*
+*.lock
 *.log
-CMakeLists.txt

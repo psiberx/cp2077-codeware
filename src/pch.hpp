@@ -263,8 +263,11 @@
 #include <nameof.hpp>
 #include <semver.hpp>
 
+#pragma warning(push)
+#pragma warning(disable : 5285)
 #include <float16_t.hpp>
 using numeric::float16_t;
+#pragma warning(pop)
 
 #include "Core/Raw.hpp"
 #include "Core/Stl.hpp"

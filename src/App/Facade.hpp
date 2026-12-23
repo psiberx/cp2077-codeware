@@ -1,9 +1,5 @@
 #pragma once
 
-#include "App/Project.hpp"
-#include "Core/Foundation/Feature.hpp"
-#include "Core/Logging/LoggingAgent.hpp"
-
 namespace App
 {
 class Facade : public Red::IScriptable

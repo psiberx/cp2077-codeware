@@ -1,6 +1,4 @@
 #include "Facade.hpp"
-#include "App/Project.hpp"
-#include "Core/Facades/Container.hpp"
 
 bool App::Facade::Require(Red::CString& aVersion)
 {

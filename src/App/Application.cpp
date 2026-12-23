@@ -3,7 +3,6 @@
 #include "App/Environment.hpp"
 #include "App/Localization/LocalizationService.hpp"
 #include "App/Migration.hpp"
-#include "App/Project.hpp"
 #include "App/Quest/QuestPhaseRegistry.hpp"
 #include "App/Resource/ResourceDepotService.hpp"
 #include "App/Scripting/ScriptingService.hpp"
