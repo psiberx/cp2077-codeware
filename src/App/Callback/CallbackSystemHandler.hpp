@@ -236,6 +236,8 @@ private:
     RTTI_IMPL_TYPEINFO(App::CallbackSystemHandler);
     RTTI_IMPL_ALLOCATOR();
 };
+
+using CallbackSystemHandlerPtr = Red::Handle<CallbackSystemHandler>;
 }
 
 RTTI_DEFINE_ENUM(App::CallbackRunMode);

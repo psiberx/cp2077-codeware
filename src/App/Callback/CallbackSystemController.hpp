@@ -23,4 +23,6 @@ private:
     bool m_initialized = false;
     Core::Set<Red::CName> m_activeEvents;
 };
+
+using CallbackSystemControllerPtr = Core::SharedPtr<CallbackSystemController>;
 }

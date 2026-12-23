@@ -12,6 +12,13 @@ class DynamicEntitySystem : public Red::IGameSystem
 public:
     DynamicEntitySystem() = default;
 
+    void OnWorldAttached(Red::worldRuntimeScene*) override;
+    void OnStreamingWorldLoaded(Red::worldRuntimeScene*, uint64_t aRestored, const Red::JobGroup&) override;
+    uint32_t OnBeforeGameSave(const Red::JobGroup&, void*) override;
+    void OnAfterGameSave() override;
+    void OnBeforeWorldDetach(Red::worldRuntimeScene*) override;
+    void OnAfterWorldDetach() override;
+
     [[nodiscard]] bool IsReady() const;
     [[nodiscard]] bool IsRestored() const;
 
@@ -48,12 +55,6 @@ protected:
         Red::CName function;
     };
 
-    void OnWorldAttached(Red::worldRuntimeScene*) override;
-    void OnStreamingWorldLoaded(Red::worldRuntimeScene*, uint64_t aRestored, const Red::JobGroup&) override;
-    uint32_t OnBeforeGameSave(const Red::JobGroup&, void*) override;
-    void OnAfterGameSave() override;
-    void OnBeforeWorldDetach(Red::worldRuntimeScene*) override;
-    void OnAfterWorldDetach() override;
     void OnEntitySpawnerEvent(Red::game::EntitySpawnerEventType aType, Red::EntityID aEntityID, Red::EntityID,
                               Red::EntityStub* aStub);
 
@@ -69,8 +70,6 @@ protected:
     bool ValidateEntitySpec(const DynamicEntitySpecPtr& aEntitySpec);
     Red::TweakDBID ConvertTemplateToRecord(Red::RaRef<> aTemplate);
 
-    void ProcessListeners(Red::EntityID aEntityID, DynamicEntityEventType aType,
-                          const Red::DynArray<Red::CName>& aTags);
     void ProcessListeners(Red::EntityID aEntityID, DynamicEntityEventType aType);
     void ProcessListeners(Red::EntityID aEntityID, Red::game::EntitySpawnerEventType aType);
 

@@ -9,6 +9,9 @@ namespace App
 class CallbackSystem : public Red::IGameSystem
 {
 public:
+    using CallbackList = Core::Vector<Red::Handle<CallbackSystemHandler>>;
+    using CallbackListPtr = Core::SharedPtr<const CallbackList>;
+
     static constexpr auto SessionBeforeStartEventName = Red::CName("Session/BeforeStart");
     static constexpr auto SessionBeforeEndEventName = Red::CName("Session/BeforeEnd");
     static constexpr auto SessionEndEventName = Red::CName("Session/End");
@@ -21,13 +24,23 @@ public:
 
     CallbackSystem();
 
-    Red::Handle<CallbackSystemHandler> RegisterCallback(Red::CName aEvent,
-                                                        const Red::Handle<Red::IScriptable>& aContext,
-                                                        Red::CName aFunction, Red::Optional<bool> aSticky,
-                                                        Red::CStackFrame* aFrame = nullptr);
-    Red::Handle<CallbackSystemHandler> RegisterStaticCallback(Red::CName aEventName, Red::CName aContext,
-                                                              Red::CName aFunction, Red::Optional<bool> aSticky,
-                                                              Red::CStackFrame* aFrame = nullptr);
+    void OnWorldAttached(Red::world::RuntimeScene*) override;
+    void OnBeforeWorldDetach(Red::world::RuntimeScene* aScene) override;
+    void OnWorldDetached(Red::world::RuntimeScene* aScene) override;
+    void OnAfterWorldDetach() override;
+    uint32_t OnBeforeGameSave(const Red::JobGroup& aJobGroup, void* a2) override;
+    void OnAfterGameSave() override;
+    void OnGameLoad(const Red::JobGroup& aJobGroup, bool& aSuccess, void* aStream) override;
+    void OnGamePrepared() override;
+    bool OnGameRestored() override;
+    void OnGamePaused() override;
+    void OnGameResumed() override;
+
+    CallbackSystemHandlerPtr RegisterCallback(Red::CName aEvent, const Red::Handle<Red::IScriptable>& aContext,
+                                              Red::CName aFunction, Red::Optional<bool> aSticky,
+                                              Red::CStackFrame* aFrame = nullptr);
+    CallbackSystemHandlerPtr RegisterStaticCallback(Red::CName aEventName, Red::CName aContext, Red::CName aFunction,
+                                                    Red::Optional<bool> aSticky, Red::CStackFrame* aFrame = nullptr);
 
     void UnregisterCallback(Red::CName aEventName, const Red::Handle<Red::IScriptable>& aContext,
                             Red::Optional<Red::CName> aFunction);
@@ -41,25 +54,29 @@ public:
     [[nodiscard]] bool IsPreGame() const;
 
     template<typename Event, typename... Args>
-    inline bool DispatchNativeEvent(Red::CName aEventName, Args&&... aArgs)
+    bool DispatchNativeEvent(Red::CName aEventName, Args&&... aArgs)
     {
-        Core::Vector<Red::Handle<CallbackSystemHandler>> callbacks(0);
-
+        CallbackListPtr entry;
         {
             std::shared_lock _(m_callbacksLock);
-            const auto& callbacksIt = m_callbacksByEvent.find(aEventName);
+            const auto& it = m_callbacksByEvent.find(aEventName);
 
-            if (callbacksIt == m_callbacksByEvent.end())
+            if (it == m_callbacksByEvent.end())
+            {
                 return false;
+            }
 
-            callbacks = callbacksIt.value();
+            entry = it.value();
         }
 
-        const auto event = Red::MakeHandle<Event>(aEventName, std::forward<Args>(aArgs)...);
-
-        for (const auto& callback : callbacks)
+        if (entry && !entry->empty())
         {
-            (*callback)(event);
+            const auto event = Red::MakeHandle<Event>(aEventName, std::forward<Args>(aArgs)...);
+
+            for (const auto& callback : *entry)
+            {
+                (*callback)(event);
+            }
         }
 
         return true;
@@ -68,27 +85,13 @@ public:
     static Red::Handle<CallbackSystem> Get();
 
 protected:
-    void OnWorldAttached(Red::world::RuntimeScene*) override;
-    // void OnStreamingWorldLoaded(Red::world::RuntimeScene*, uint64_t aRestored, const Red::JobGroup&) override;
-    void OnBeforeWorldDetach(Red::world::RuntimeScene* aScene) override;
-    void OnWorldDetached(Red::world::RuntimeScene* aScene) override;
-    void OnAfterWorldDetach() override;
-    uint32_t OnBeforeGameSave(const Red::JobGroup& aJobGroup, void* a2) override;
-    // void OnGameSave(void* aStream) override;
-    void OnAfterGameSave() override;
-    void OnGameLoad(const Red::JobGroup& aJobGroup, bool& aSuccess, void* aStream) override;
-    void OnGamePrepared() override;
-    bool OnGameRestored() override;
-    void OnGamePaused() override;
-    void OnGameResumed() override;
-
     void MapEventName(Red::CName& aEventName);
     void ActivateEvent(Red::CName aEventName);
     void DeactivateEvent(Red::CName aEventName);
     void FireCallbacks(const Red::Handle<CallbackSystemEvent>& aEvent);
 
     template<typename TController>
-    inline void RegisterController()
+    void RegisterController()
     {
         auto controller = Core::MakeShared<TController>();
 
@@ -108,8 +111,8 @@ protected:
     bool m_pregame;
 
     std::shared_mutex m_callbacksLock;
-    Core::Map<Red::CName, Core::Vector<Red::Handle<CallbackSystemHandler>>> m_callbacksByEvent;
-    Core::Map<Red::CName, Core::SharedPtr<CallbackSystemController>> m_eventControllers;
+    Core::Map<Red::CName, CallbackListPtr> m_callbacksByEvent;
+    Core::Map<Red::CName, CallbackSystemControllerPtr> m_eventControllers;
     Core::Map<Red::CName, Red::CName> m_supportedEvents;
     Core::Map<Red::CName, Red::CName> m_eventMappings;
 

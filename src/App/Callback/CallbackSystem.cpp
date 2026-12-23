@@ -49,11 +49,6 @@ void App::CallbackSystem::OnWorldAttached(Red::world::RuntimeScene*)
     DispatchNativeEvent<GameSessionEvent>(SessionBeforeStartEventName, m_pregame, m_restored);
 }
 
-// void App::CallbackSystem::OnStreamingWorldLoaded(Red::world::RuntimeScene*, uint64_t aRestored, const Red::JobGroup& aJobGroup)
-// {
-//     m_restored = aRestored;
-// }
-
 void App::CallbackSystem::OnBeforeWorldDetach(Red::world::RuntimeScene* aScene)
 {
     DispatchNativeEvent<GameSessionEvent>(SessionBeforeEndEventName, m_pregame, m_restored);
@@ -73,13 +68,30 @@ void App::CallbackSystem::OnAfterWorldDetach()
     for (auto it = m_callbacksByEvent.begin(); it != m_callbacksByEvent.end(); ++it)
     {
         auto& event = it.key();
-        auto& callbackList = it.value();
+        auto& entry = it.value();
 
-        std::erase_if(callbackList, [](Red::Handle<CallbackSystemHandler>& aCallback) -> bool {
-            return !aCallback->IsSticky() || !aCallback->IsRegistered();
-        });
+        if (!entry)
+        {
+            continue;
+        }
 
-        if (callbackList.empty())
+        if (!entry->empty())
+        {
+            auto callbacks = *entry;
+
+            const auto erased = std::erase_if(callbacks, [](CallbackSystemHandlerPtr& aCallback) -> bool {
+                return !aCallback->IsSticky() || !aCallback->IsRegistered();
+            });
+
+            if (!erased)
+            {
+                continue;
+            }
+
+            entry = Core::MakeShared<CallbackList>(std::move(callbacks));
+        }
+
+        if (entry->empty())
         {
             DeactivateEvent(event);
         }
@@ -92,11 +104,6 @@ uint32_t App::CallbackSystem::OnBeforeGameSave(const Red::JobGroup& aJobGroup, v
 
     return 0;
 }
-
-// void App::CallbackSystem::OnGameSave(void* aStream)
-// {
-//     TriggerEvent<GameSessionEvent>("Session/Save", m_pregame, m_restored);
-// }
 
 void App::CallbackSystem::OnAfterGameSave()
 {
@@ -156,7 +163,12 @@ Red::Handle<App::CallbackSystemHandler> App::CallbackSystem::RegisterCallback(
 
     {
         std::unique_lock _(m_callbacksLock);
-        m_callbacksByEvent[aEventName].push_back(handler);
+        auto& entry = m_callbacksByEvent[aEventName];
+
+        auto callbacks = entry ? *entry : CallbackList{};
+        callbacks.push_back(handler);
+
+        entry = Core::MakeShared<CallbackList>(std::move(callbacks));
     }
 
     return handler;
@@ -188,7 +200,12 @@ Red::Handle<App::CallbackSystemHandler> App::CallbackSystem::RegisterStaticCallb
 
     {
         std::unique_lock _(m_callbacksLock);
-        m_callbacksByEvent[aEventName].push_back(handler);
+        auto& entry = m_callbacksByEvent[aEventName];
+
+        auto callbacks = entry ? *entry : CallbackList{};
+        callbacks.push_back(handler);
+
+        entry = Core::MakeShared<CallbackList>(std::move(callbacks));
     }
 
     return handler;
@@ -200,27 +217,44 @@ void App::CallbackSystem::UnregisterCallback(Red::CName aEventName, const Red::H
     MapEventName(aEventName);
 
     std::unique_lock _(m_callbacksLock);
-    const auto& callbackListIt = m_callbacksByEvent.find(aEventName);
+    const auto& it = m_callbacksByEvent.find(aEventName);
 
-    if (callbackListIt == m_callbacksByEvent.end())
+    if (it == m_callbacksByEvent.end())
+    {
         return;
+    }
 
-    auto& callbackList = callbackListIt.value();
+    auto& entry = it.value();
+
+    if (!entry || entry->empty())
+    {
+        return;
+    }
+
+    auto callbacks = *entry;
+    size_t erased;
 
     if (aFunction.IsEmpty())
     {
-        std::erase_if(callbackList, [&aContext](Red::Handle<CallbackSystemHandler>& aHandler) -> bool {
+        erased = std::erase_if(callbacks, [&aContext](CallbackSystemHandlerPtr& aHandler) -> bool {
             return aHandler->IsSameContext(aContext);
         });
     }
     else
     {
-        std::erase_if(callbackList, [&aContext, &aFunction](Red::Handle<CallbackSystemHandler>& aHandler) -> bool {
+        erased = std::erase_if(callbacks, [&aContext, &aFunction](CallbackSystemHandlerPtr& aHandler) -> bool {
             return aHandler->IsSameCallback(aContext, aFunction);
         });
     }
 
-    if (callbackList.empty())
+    if (!erased)
+    {
+        return;
+    }
+
+    entry = Core::MakeShared<CallbackList>(std::move(callbacks));
+
+    if (entry->empty())
     {
         DeactivateEvent(aEventName);
     }
@@ -232,27 +266,44 @@ void App::CallbackSystem::UnregisterStaticCallback(Red::CName aEventName, Red::C
     MapEventName(aEventName);
 
     std::unique_lock _(m_callbacksLock);
-    const auto& callbackListIt = m_callbacksByEvent.find(aEventName);
+    const auto& it = m_callbacksByEvent.find(aEventName);
 
-    if (callbackListIt == m_callbacksByEvent.end())
+    if (it == m_callbacksByEvent.end())
+    {
         return;
+    }
 
-    auto& callbackList = callbackListIt.value();
+    auto& entry = it.value();
+
+    if (!entry || entry->empty())
+    {
+        return;
+    }
+
+    auto callbacks = *entry;
+    size_t erased;
 
     if (aFunction.IsEmpty())
     {
-        std::erase_if(callbackList, [&aContext](Red::Handle<CallbackSystemHandler>& aHandler) -> bool {
+        erased = std::erase_if(callbacks, [&aContext](CallbackSystemHandlerPtr& aHandler) -> bool {
             return aHandler->IsSameContext(aContext);
         });
     }
     else
     {
-        std::erase_if(callbackList, [&aContext, &aFunction](Red::Handle<CallbackSystemHandler>& aHandler) -> bool {
+        erased = std::erase_if(callbacks, [&aContext, &aFunction](CallbackSystemHandlerPtr& aHandler) -> bool {
             return aHandler->IsSameCallback(aContext, aFunction);
         });
     }
 
-    if (callbackList.empty())
+    if (!erased)
+    {
+        return;
+    }
+
+    entry = Core::MakeShared<CallbackList>(std::move(callbacks));
+
+    if (entry->empty())
     {
         DeactivateEvent(aEventName);
     }
@@ -287,20 +338,25 @@ void App::CallbackSystem::DeactivateEvent(Red::CName aEventName)
 
 void App::CallbackSystem::FireCallbacks(const Red::Handle<CallbackSystemEvent>& aEvent)
 {
-    Core::Vector<Red::Handle<CallbackSystemHandler>> callbacks;
+    CallbackListPtr entry;
     {
         std::shared_lock _(m_callbacksLock);
-        const auto& callbacksIt = m_callbacksByEvent.find(aEvent->eventName);
+        const auto& it = m_callbacksByEvent.find(aEvent->eventName);
 
-        if (callbacksIt == m_callbacksByEvent.end())
+        if (it == m_callbacksByEvent.end())
+        {
             return;
+        }
 
-        callbacks = callbacksIt.value();
+        entry = it.value();
     }
 
-    for (const auto& callback : callbacks)
+    if (entry && !entry->empty())
     {
-        (*callback)(aEvent);
+        for (const auto& callback : *entry)
+        {
+            (*callback)(aEvent);
+        }
     }
 }
 

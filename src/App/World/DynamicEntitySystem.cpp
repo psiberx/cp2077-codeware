@@ -113,7 +113,11 @@ void App::DynamicEntitySystem::OnEntitySpawnerEvent(Red::gameEntitySpawnerEventT
         {
             if (const auto& gameObject = Red::Cast<Red::GameObject>(entity))
             {
-                gameObject->tags.Add(GetTags(aEntityID));
+                if (auto entityState = FindEntityState(aEntityID))
+                {
+                    std::shared_lock _(m_entityTagsLock);
+                    gameObject->tags.Add(entityState->entitySpec->tags);
+                }
             }
             else
             {
@@ -673,39 +677,46 @@ void App::DynamicEntitySystem::UnregisterListeners(Red::CName aTag)
     m_listenersByTag.erase(aTag);
 }
 
-void App::DynamicEntitySystem::ProcessListeners(Red::EntityID aEntityID, App::DynamicEntityEventType aType,
-                                                const Red::DynArray<Red::CName>& aTags)
+void App::DynamicEntitySystem::ProcessListeners(Red::EntityID aEntityID, App::DynamicEntityEventType aType)
 {
-    for (const auto& tag : aTags)
-    {
-        Core::Vector<EventListener> listeners;
-        {
-            std::shared_lock _(m_listenersLock);
-            const auto& listenersIt = m_listenersByTag.find(tag);
+    if (!m_ready)
+        return;
 
-            if (listenersIt == m_listenersByTag.end())
+    auto entityState = FindEntityState(aEntityID);
+
+    if (!entityState)
+        return;
+
+    Core::Vector<std::pair<Red::CName, Core::Vector<EventListener>>> batches;
+
+    {
+        std::shared_lock entityTagsLock(m_entityTagsLock, std::defer_lock);
+        std::shared_lock listenersLock(m_listenersLock, std::defer_lock);
+        std::scoped_lock _(entityTagsLock, listenersLock);
+
+        for (const auto& tag : entityState->entitySpec->tags)
+        {
+            const auto& it = m_listenersByTag.find(tag);
+
+            if (it == m_listenersByTag.end() || it.value().empty())
                 continue;
 
-            listeners = listenersIt.value();
+            batches.emplace_back(tag, it.value());
         }
+    }
 
+    for (const auto& [tag, listeners] : batches)
+    {
         auto event = Red::MakeHandle<DynamicEntityEvent>(aType, aEntityID, tag);
 
         for (const auto& listener : listeners)
         {
-            if (!listener.target.Expired())
+            if (const auto target = listener.target.Lock())
             {
-                Red::CallVirtual(listener.target.Lock(), listener.function, event);
+                Red::CallVirtual(target, listener.function, event);
             }
         }
-
-        // TODO: Auto remove expired listeners
     }
-}
-
-void App::DynamicEntitySystem::ProcessListeners(Red::EntityID aEntityID, App::DynamicEntityEventType aType)
-{
-    ProcessListeners(aEntityID, aType, GetTags(aEntityID));
 }
 
 void App::DynamicEntitySystem::ProcessListeners(Red::EntityID aEntityID, Red::gameEntitySpawnerEventType aType)

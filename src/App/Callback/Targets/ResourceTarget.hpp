@@ -77,9 +77,10 @@ struct ResourceTarget : CallbackSystemTarget
             {
                 static const std::regex regexWildcardMeta(R"([\.\^\$\-\+\(\)\[\]\{\}\|\?\\])");
                 static const std::regex regexWildcardStar("\\*");
-                pattern = std::regex_replace(pattern, regexWildcardMeta, "\\$&");
-                pattern = std::regex_replace(pattern, regexWildcardStar, ".*");
-                target->regex = "^" + pattern + "$";
+                std::string glob{pattern};
+                glob = std::regex_replace(glob, regexWildcardMeta, "\\$&");
+                glob = std::regex_replace(glob, regexWildcardStar, ".*");
+                target->regex = "^" + glob + "$";
             }
         }
 
