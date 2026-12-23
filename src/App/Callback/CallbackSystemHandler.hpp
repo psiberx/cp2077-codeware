@@ -18,6 +18,12 @@ enum class CallbackLifetime
     Forever,
 };
 
+enum class CallbackConcurrency
+{
+    Sequential,
+    Concurrent,
+};
+
 struct CallbackSystemHandler : Red::IScriptable
 {
 public:
@@ -43,14 +49,19 @@ public:
 
     void operator()(const Red::Handle<CallbackSystemEvent>& aEvent)
     {
-        std::scoped_lock sync(callbackLock);
+        std::unique_lock sync(callbackLock, std::defer_lock);
 
-        if (!registered.load(std::memory_order_relaxed) || !valid)
+        if (concurrency.load(std::memory_order_relaxed) == CallbackConcurrency::Sequential)
+        {
+            sync.lock();
+        }
+
+        if (!registered.load(std::memory_order_relaxed) || !valid.load(std::memory_order_relaxed))
         {
             return;
         }
 
-        if (targeted)
+        if (targeted.load(std::memory_order_relaxed))
         {
             std::unique_lock _(stateLock);
 
@@ -79,14 +90,14 @@ public:
             }
         }
 
-        valid = ExecuteCallback(aEvent);
+        valid.store(ExecuteCallback(aEvent), std::memory_order_relaxed);
 
-        if (!valid)
+        if (!valid.load(std::memory_order_relaxed))
         {
             return;
         }
 
-        if (!targeted)
+        if (!targeted.load(std::memory_order_relaxed))
         {
             std::shared_lock _(stateLock);
 
@@ -129,8 +140,7 @@ public:
 
     [[nodiscard]] bool IsSticky() noexcept
     {
-        std::shared_lock _(stateLock);
-        return lifetime == CallbackLifetime::Forever;
+        return lifetime.load(std::memory_order_relaxed) == CallbackLifetime::Forever;
     }
 
     [[nodiscard]] bool IsRegistered() const
@@ -144,7 +154,7 @@ public:
         {
             std::unique_lock _(stateLock);
             targets.push_back(aTarget);
-            targeted = true;
+            targeted.store(true, std::memory_order_relaxed);
         }
 
         return Red::AsHandle(this);
@@ -175,11 +185,13 @@ public:
 
     Red::Handle<CallbackSystemHandler> SetLifetime(CallbackLifetime aLifetime)
     {
-        {
-            std::unique_lock _(stateLock);
-            lifetime = aLifetime;
-        }
+        lifetime.store(aLifetime, std::memory_order_relaxed);
+        return Red::AsHandle(this);
+    }
 
+    Red::Handle<CallbackSystemHandler> SetConcurrency(CallbackConcurrency aMode)
+    {
+        concurrency.store(aMode, std::memory_order_relaxed);
         return Red::AsHandle(this);
     }
 
@@ -212,13 +224,14 @@ private:
 
     Red::SharedSpinLock stateLock;
     CallbackRunMode runMode{CallbackRunMode::Default};
-    CallbackLifetime lifetime{CallbackLifetime::Session};
+    std::atomic<CallbackLifetime> lifetime{CallbackLifetime::Session};
+    std::atomic<CallbackConcurrency> concurrency{CallbackConcurrency::Sequential};
     Core::Vector<Red::Handle<CallbackSystemTarget>> targets;
-    bool targeted{false};
+    std::atomic<bool> targeted{false};
 
     std::recursive_mutex callbackLock;
     std::atomic<bool> registered{true};
-    bool valid{true};
+    std::atomic<bool> valid{true};
 
     RTTI_IMPL_TYPEINFO(App::CallbackSystemHandler);
     RTTI_IMPL_ALLOCATOR();
@@ -227,12 +240,14 @@ private:
 
 RTTI_DEFINE_ENUM(App::CallbackRunMode);
 RTTI_DEFINE_ENUM(App::CallbackLifetime);
+RTTI_DEFINE_ENUM(App::CallbackConcurrency);
 
 RTTI_DEFINE_CLASS(App::CallbackSystemHandler, {
     RTTI_METHOD(AddTarget);
     RTTI_METHOD(RemoveTarget);
     RTTI_METHOD(SetRunMode);
     RTTI_METHOD(SetLifetime);
+    RTTI_METHOD(SetConcurrency);
     RTTI_METHOD(Unregister);
     RTTI_METHOD(IsRegistered);
 });

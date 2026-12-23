@@ -186,6 +186,11 @@ When defined in other contexts, callback is auto removed at the end of the sessi
 You can change this behavior by explicitly calling 
 `.SetLifetime(CallbackLifetime.Forever)` or `.SetLifetime(CallbackLifetime.Session)` for callback.
 
+By default callbacks are executed sequentially with a per handler lock, which guarantees execution order
+and makes callbacks thread-safe. For high-frequency callbacks, you can opt out of the lock by calling
+`.SetConcurrency(ConcurrencyMode.Concurrent)`. In concurrent mode the callback may be invoked from multiple threads
+at the same time, so thread-safety must be implemented on your side.
+
 Callback system can be accessed before game instance is initialized.
 
 ### Custom events
