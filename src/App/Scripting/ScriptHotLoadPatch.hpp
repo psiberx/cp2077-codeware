@@ -18,6 +18,13 @@ constexpr auto ClearScriptData = Core::RawFunc<
     /* type = */ void (*)(Red::CClass* aClass)>();
 }
 
+namespace Raw::CScriptSnapshot
+{
+constexpr auto CaptureScriptData = Core::RawFunc<
+    /* addr = */ 3897040892UL, // symbol: CScriptSnapshot::CaptureScriptData
+    /* type = */ void (*)(void* aSnapshot, const Red::DynArray<Red::IScriptable>& aObjects)>();
+}
+
 namespace Red
 {
 template<typename T>
@@ -42,8 +49,9 @@ protected:
         Hook<Raw::RTTISystem::ClearScriptedGlobalFunctions>(&OnClearScriptedGlobalFunctions).OrThrow();
         Hook<Raw::CClass::ClearScriptData>(&OnClearClassScriptData).OrThrow();
         HookBefore<Raw::ScriptBinder::CreateFunctions>(&OnBeforeBindFunctions).OrThrow();
-        HookAfter<Raw::ScriptBinder::BindModdedScripts>(&OnAfterBindModdedScripts).OrThrow();
-        HookAfter<Raw::ScriptBinder::BindBaseScripts>(&OnAfterBindBaseScripts).OrThrow();
+        HookBefore<Raw::CScriptSnapshot::CaptureScriptData>(&OnBeforeCaptureScriptData).OrThrow();
+        // HookAfter<Raw::ScriptBinder::BindModdedScripts>(&OnAfterBindModdedScripts).OrThrow();
+        // HookAfter<Raw::ScriptBinder::BindBaseScripts>(&OnAfterBindBaseScripts).OrThrow();
     }
 
     static void OnClearScriptedGlobalFunctions(Red::CRTTISystem* aSystem)
@@ -56,6 +64,7 @@ protected:
             if (IsScriptModFunction(func))
             {
                 DeactivateFunction(func);
+                aSystem->UnregisterFunction(reinterpret_cast<Red::CGlobalFunction*>(func));
             }
         }
     }
@@ -83,6 +92,7 @@ protected:
             if (IsScriptModFunction(func))
             {
                 DeactivateFunction(func);
+                aClass->funcs.RemoveAt(i);
             }
         }
 
@@ -92,14 +102,15 @@ protected:
             if (IsScriptModFunction(func))
             {
                 DeactivateFunction(func);
+                aClass->staticFuncs.RemoveAt(i);
             }
         }
 
-        // for (uint32_t i = aClass->listeners.Size(); i > 0; --i)
+        // for (auto i = static_cast<int32_t>(aClass->listeners.Size()) - 1; i >= 0; --i)
         // {
-        //     if (aClass->listeners[i - 1].isScripted)
+        //     if (aClass->listeners[i ].isScripted)
         //     {
-        //         aClass->listeners.RemoveAt(i - 1);
+        //         aClass->listeners.RemoveAt(i);
         //     }
         // }
     }
@@ -126,6 +137,26 @@ protected:
             if (!scriptFunc->rttiFunc)
             {
                 ResolveFunction(scriptFunc, rtti);
+            }
+        }
+    }
+
+    static void OnBeforeCaptureScriptData()
+    {
+        Red::DynArray<Red::CClass*> classes;
+        Red::CRTTISystem::Get()->GetClasses(nullptr, classes);
+
+        for (auto& cls : classes)
+        {
+            if (cls->flags.isNative)
+            {
+                for (auto& prop : cls->props)
+                {
+                    if (prop->flags.isScripted && !prop->flags.inValueHolder)
+                    {
+                        prop->flags.inValueHolder = true;
+                    }
+                }
             }
         }
     }
@@ -158,33 +189,7 @@ protected:
     {
         if (!aRttiClass)
         {
-            if (!aScriptFunc->parent)
-            {
-                aScriptFunc->rttiFunc = aRtti->GetFunction(aScriptFunc->name);
-
-                if (aScriptFunc->rttiFunc)
-                {
-                    return;
-                }
-
-                if (!aScriptFunc->baseFunction || !aScriptFunc->baseFunction->parent)
-                {
-                    return;
-                }
-
-                aRttiClass = aScriptFunc->baseFunction->parent->rttiClass;
-
-                if (!aRttiClass)
-                {
-                    aRttiClass = aRtti->GetClass(aScriptFunc->baseFunction->parent->name);
-
-                    if (!aRttiClass)
-                    {
-                        return;
-                    }
-                }
-            }
-            else
+            if (aScriptFunc->parent)
             {
                 aRttiClass = aScriptFunc->parent->rttiClass;
 
@@ -196,6 +201,29 @@ protected:
                     {
                         return;
                     }
+                }
+            }
+            else
+            {
+                aScriptFunc->rttiFunc = aRtti->GetFunction(aScriptFunc->name);
+
+                if (aScriptFunc->rttiFunc)
+                {
+                    return;
+                }
+
+                aScriptFunc->rttiFunc = aRtti->GetFunctionByHash(aScriptFunc->name);
+
+                if (aScriptFunc->rttiFunc || !aScriptFunc->annotClassName)
+                {
+                    return;
+                }
+
+                aRttiClass = aRtti->GetClass(aScriptFunc->annotClassName);
+
+                if (!aRttiClass)
+                {
+                    return;
                 }
             }
         }
@@ -289,7 +317,7 @@ protected:
 
     static bool IsScriptModFunction(Red::CBaseFunction* aFunc)
     {
-        return !aFunc->flags.isNative && (aFunc->flags.b11 || aFunc->flags.b12 || aFunc->unkE8);
+        return !aFunc->flags.isNative && (aFunc->flags.b11 || aFunc->unkE8);
     }
 };
 }

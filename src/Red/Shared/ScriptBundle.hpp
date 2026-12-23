@@ -217,11 +217,11 @@ struct ScriptFunction : ScriptDefinition
     DynArray<ScriptParameter*> params;   // 58
     DynArray<ScriptLocalVar*> localVars; // 68
     HashMap<CName, CString> attributes;  // 78
-    uint64_t unkA8;                      // A8
-    uint64_t unkB0;                      // B0
+    CName annotClassName;                // A8
+    CName annotFunctionName;             // B0
     ReturnValue returnValue;             // B8
-    ScriptFunction* baseFunction;        // C8
-    ScriptClass* baseClass;              // D0
+    ScriptFunction* annotFunction;       // C8
+    ScriptClass* annotClass;             // D0
     ScriptFunction* unkD8;               // D8
     DynArray<CName> overriddenNames;     // E0
     ScriptFunction* overridden;          // F0
