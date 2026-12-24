@@ -1,12 +1,17 @@
 #pragma once
 
-#include "Shared/ScriptBundle.hpp"
+#include "Red/Shared/ScriptBundle.hpp"
 
 namespace Raw::CClass
 {
 constexpr auto CreateInstance = Core::RawFunc<
-    /* addr = */ RED4ext::Detail::AddressHashes::CClass_CreateInstance,
-    /* type = */ Red::IScriptable* (*)(Red::CClass*, uint64_t, bool)>();
+    /* addr = */ Red::AddressLib::CClass_CreateInstance,
+    /* type = */ void* (*)(Red::CClass* aClass, uint32_t aSize, bool aZeroMemory)>();
+
+constexpr auto WritePropertyList = Core::RawFunc<
+    /* addr = */ Red::AddressLib::CClass_WritePropertyList,
+    /* type = */ bool (*)(Red::CClass* aClass, Red::ISerializable* aParent, Red::IFile* aStream, void* aData,
+                          void* aDefaultData, Red::CClass* aDefaultClass)>();
 }
 
 namespace Raw::ScriptValidator

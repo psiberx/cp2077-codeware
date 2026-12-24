@@ -1,5 +1,6 @@
 #include "ScriptingService.hpp"
 #include "App/Engine/CurveData.hpp"
+#include "App/Environment.hpp"
 #include "App/Resource/ResourceReference.hpp"
 #include "App/Scripting/ScriptableServiceContainer.hpp"
 #include "Red/GameFramework.hpp"
@@ -84,9 +85,45 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
         return;
     }
 
+    static const auto s_vanillaClasses = []() {
+        Core::Set<Red::CName> vanillaClasses;
+
+        {
+            Red::DynArray<Red::CClass*> allClasses;
+            Red::CRTTISystem::Get()->GetClasses(nullptr, allClasses);
+
+            vanillaClasses.reserve(allClasses.size());
+
+            for (auto& cls : allClasses)
+            {
+                if (cls->flags.isNative)
+                {
+                    vanillaClasses.insert(cls->name);
+                }
+            }
+        }
+
+        {
+            Red::ScriptBundle vanillaBundle;
+            if (vanillaBundle.Read(Env::GameScriptsBlobPath().string()))
+            {
+                for (auto& cls : vanillaBundle.classes)
+                {
+                    if (!cls->flags.isNative)
+                    {
+                        vanillaClasses.insert(cls->name);
+                    }
+                }
+            }
+        }
+
+        return vanillaClasses;
+    }();
+
     Red::GetClass<gameuiBaseUIDataTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
     Red::GetClass<scnChatterTypeName>()->parent = Red::GetClass<ISerializableTypeName>();
 
+    Red::ScriptClass* pISerializableClassDef{nullptr};
     Red::ScriptClass* pIScriptableClassDef{nullptr};
 
     for (auto& classDef : aBundle->classes)
@@ -97,6 +134,7 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
             {
                 classDef->flags.isStruct = true;
                 classDef->parent = nullptr;
+                pISerializableClassDef = classDef;
             }
             else if (classDef->name == IScriptableTypeName)
             {
@@ -105,7 +143,7 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
             else if (classDef->name == audioEventElementTypeName || classDef->name == entLODDefinitionTypeName)
             {
                 classDef->flags.isStruct = true;
-                classDef->parent = reinterpret_cast<Red::ScriptClass*>(*aBundle->definitionsByName.Get(ISerializableTypeName));
+                classDef->parent = pISerializableClassDef;
             }
             else if (!classDef->flags.isStruct)
             {
@@ -149,6 +187,14 @@ void App::ScriptingService::OnValidateScripts(void* aValidator, Red::ScriptBundl
         }
         else
         {
+            if (!classDef->flags.isNative && !s_vanillaClasses.contains(classDef->name))
+            {
+                for (auto& prop : classDef->properties)
+                {
+                    prop->flags.isEditable = 1;
+                }
+            }
+
             if (!classDef->flags.isStruct)
             {
                 auto parentDef = classDef->parent;
@@ -327,11 +373,11 @@ void App::ScriptingService::ScriptOpCodeCast(Red::IScriptable*, Red::CStackFrame
     }
 }
 
-void App::ScriptingService::OnCreateInstance(Red::IScriptable*& aInstance, Red::CClass* aClass, uint64_t, bool)
+void App::ScriptingService::OnCreateInstance(void*& aInstance, Red::CClass* aClass, uint32_t, bool)
 {
     if (aInstance && aClass->flags.isScriptedClass)
     {
-        Red::CallVirtual(aInstance, aClass, "OnConstruct");
+        Red::CallVirtual(reinterpret_cast<Red::IScriptable*>(aInstance), aClass, "OnConstruct");
     }
 }
 
