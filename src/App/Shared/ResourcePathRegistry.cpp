@@ -4,7 +4,7 @@
 
 namespace
 {
-constexpr auto SharedInstanceName = Red::CName("ResourcePathRegistryV4" BUILD_SUFFIX);
+constexpr auto SharedInstanceName = Red::CName("ResourcePathRegistryV5" BUILD_SUFFIX);
 }
 
 App::ResourcePathRegistry::ResourcePathRegistry(const std::filesystem::path& aPreloadPath)
