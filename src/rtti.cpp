@@ -36,6 +36,7 @@
 #include "App/Journal/JournalManagerEx.hpp"
 #include "App/Mesh/MeshAppearanceEx.hpp"
 #include "App/Mesh/MeshEx.hpp"
+#include "App/PhotoMode/PhotoModeSystemEx.hpp"
 #include "App/Physics/TraceResultEx.hpp"
 #include "App/Player/VehicleGarageComponentEx.hpp"
 #include "App/Player/VehicleSystemEx.hpp"

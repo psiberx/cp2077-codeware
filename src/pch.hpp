@@ -68,9 +68,11 @@
 #include <RED4ext/Scripting/Natives/Generated/ent/GarmentSkinnedMeshComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/IComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/ITransformBinding.hpp>
+#include <RED4ext/Scripting/Natives/Generated/ent/LookAtAddEvent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/MeshComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/MorphTargetManagerComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/MorphTargetSkinnedMeshComponent.hpp>
+#include <RED4ext/Scripting/Natives/Generated/ent/SimpleColliderComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/SkinnedMeshComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/SlotComponent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/VisualControllerComponent.hpp>
@@ -78,6 +80,7 @@
 #include <RED4ext/Scripting/Natives/Generated/ent/dismemberment/EffectResource.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/dismemberment/WoundConfigContainer.hpp>
 #include <RED4ext/Scripting/Natives/Generated/ent/dismemberment/WoundResource.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/Component.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/ComponentPS.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/DeviceBase.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/EntityStubComponentPS.hpp>
@@ -94,6 +97,7 @@
 #include <RED4ext/Scripting/Natives/Generated/game/IJournalManager.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/IPersistencySystem.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/IPopulationSystem.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/ItemObject.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/JournalEntry.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/JournalEntryState.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/JournalManager.hpp>
@@ -104,6 +108,9 @@
 #include <RED4ext/Scripting/Natives/Generated/game/Object.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/PersistentID.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/PersistentState.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/PhotoModeAttachmentSlotsListener.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/PhotoModeSystem.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/Puppet.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/PuppetBase.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/ResetContainerEvent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/ScriptableSystem.hpp>
@@ -111,6 +118,7 @@
 #include <RED4ext/Scripting/Natives/Generated/game/WardrobeSystem.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/WorkspotGameSystem.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/data/District.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/data/ItemType.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/data/MappinPhase.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/data/MappinVariant.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/data/SpawnableObject_Record.hpp>
@@ -121,6 +129,10 @@
 #include <RED4ext/Scripting/Natives/Generated/game/mappins/PhaseVariant.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/ui/CustomizationAppearance.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/ui/GameSystemUI.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/ui/PhotoModeMenuController.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/ui/PhotoModeOptionGridButtonData.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/ui/PhotoModeOptionSelectorData.hpp>
+#include <RED4ext/Scripting/Natives/Generated/game/ui/SetupOptionSelectorForAttributeEvent.hpp>
 #include <RED4ext/Scripting/Natives/Generated/graph/GraphConnectionDefinition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/graph/GraphDefinition.hpp>
 #include <RED4ext/Scripting/Natives/Generated/graph/GraphNodeDefinition.hpp>
