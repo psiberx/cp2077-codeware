@@ -1709,7 +1709,19 @@ bool ResourceSerializer::WriteToFile(const Handle<T>& aObject, const std::filesy
     }
 
     std::ofstream out(aPath, std::ios::binary);
+
+    if (!out)
+    {
+        return false;
+    }
+
     out.write(reinterpret_cast<const char*>(output.Data()), output.Size());
+    out.flush();
+
+    if (!out.good())
+    {
+        return false;
+    }
 
     return true;
 }

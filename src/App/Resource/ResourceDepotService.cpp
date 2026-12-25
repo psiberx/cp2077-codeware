@@ -125,6 +125,16 @@ bool App::ResourceDepotService::WriteFileResource(Red::ResourcePath aPath, const
     }
 
     {
+        std::error_code error;
+        std::filesystem::create_directories(filePath.parent_path(), error);
+
+        if (error)
+        {
+            return false;
+        }
+    }
+
+    {
         std::unique_lock _(s_depotFileLock);
 
         auto written = Red::ResourceSerializer::WriteToFile(aResource, filePath);
