@@ -1075,7 +1075,7 @@ atlas.slots[0].parts[0].clippingRectInUVCoords = RectF(0.0, 0.0, 1.0, 1.0);
 depot.WriteFileResource(r"mod/my.inkatlas", atlas);
 ```
 
-You can write any arbitrary data for your mod using `JsonResource`:
+You can serialize any arbitrary data for your mod using `JsonResource`:
 
 ```swift
 public class CustomData {
@@ -1098,7 +1098,7 @@ func WriteData() {
 }
 ```
 
-File resources can be read synchronously, bypassing the resource token.
+File resources can be read synchronously, bypassing the resource token:
 
 ```swift
 func ReadData() {
