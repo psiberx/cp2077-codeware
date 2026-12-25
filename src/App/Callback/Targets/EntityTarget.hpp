@@ -30,12 +30,12 @@ struct EntityTarget : CallbackSystemTarget
                 if (!builder->entityLoader)
                     return false;
 
-                auto rootIndex = builder->entityTemplate->compiledDataHeader.rootIndex;
+                auto entityIndex = builder->entityTemplate->compiledDataHeader.entityIndex;
 
-                if (rootIndex < 0)
+                if (entityIndex < 0)
                     return false;
 
-                if (!builder->entityLoader->results[rootIndex]->GetType()->IsA(entityType))
+                if (!builder->entityLoader->results[entityIndex]->GetType()->IsA(entityType))
                     return false;
             }
 

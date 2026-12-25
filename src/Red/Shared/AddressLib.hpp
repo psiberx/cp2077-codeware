@@ -217,6 +217,7 @@ constexpr uint32_t PackageBuilder_BuildPackage = 1573789409; // symbol: red::Pac
 constexpr uint32_t PackageBuilder_Initialize = 1944983789; // symbol: red::PackageBuilder::Initialize
 constexpr uint32_t PackageBuilder_OverrideObject = 1120868308; // symbol: red::PackageBuilder::OverrideObject
 constexpr uint32_t PackageBuilder_ReadObject = 2048660705; // symbol: red::PackageBuilder::ReadObject
+constexpr uint32_t PackageBuilder_RemoveObject = 1869680563; // symbol: red::PackageBuilder::RemoveObject
 constexpr uint32_t PackageBuilder_WriteObjectWithDefault = 3705083463; // symbol: red::PackageBuilder::WriteObject
 constexpr uint32_t PackageBuilder_ctor = 2676296231; // symbol: red::PackageBuilder::PackageBuilder
 constexpr uint32_t PackageBuilder_dtor = 2678131240; // symbol: red::PackageBuilder::~PackageBuilder

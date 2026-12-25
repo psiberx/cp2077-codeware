@@ -31,12 +31,12 @@ struct EntityBuilderTemplateWrapper : Red::IScriptable
         if (!builder.instance->entityLoader || builder.instance->entityLoader->results.IsEmpty())
             return {};
 
-        auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
+        auto entityIndex = builder.instance->entityTemplate->compiledDataHeader.entityIndex;
 
-        if (rootIndex < 0)
+        if (entityIndex < 0)
             return {};
 
-        return Red::Cast<Red::entEntity>(builder.instance->entityLoader->results[rootIndex]);
+        return Red::Cast<Red::entEntity>(builder.instance->entityLoader->results[entityIndex]);
     }
 
     [[nodiscard]] Red::DynArray<Red::Handle<Red::IComponent>> GetComponents() const
@@ -46,8 +46,8 @@ struct EntityBuilderTemplateWrapper : Red::IScriptable
 
         Red::DynArray<Red::Handle<Red::IComponent>> components;
 
-        auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
-        for (auto i = rootIndex + 1; i < builder.instance->entityLoader->results.Size(); ++i)
+        auto entityIndex = builder.instance->entityTemplate->compiledDataHeader.entityIndex;
+        for (auto i = entityIndex + 1; i < builder.instance->entityLoader->results.Size(); ++i)
         {
             components.PushBack(Red::Cast<Red::IComponent>(builder.instance->entityLoader->results[i]));
         }
@@ -168,12 +168,12 @@ struct EntityBuilderWrapper : Red::IScriptable
         if (!builder.instance->entityLoader || builder.instance->entityLoader->results.IsEmpty())
             return {};
 
-        auto rootIndex = builder.instance->entityTemplate->compiledDataHeader.rootIndex;
+        auto entityIndex = builder.instance->entityTemplate->compiledDataHeader.entityIndex;
 
-        if (rootIndex < 0)
+        if (entityIndex < 0)
             return {};
 
-        return builder.instance->entityLoader->results[rootIndex]->GetType()->GetName();
+        return builder.instance->entityLoader->results[entityIndex]->GetType()->GetName();
     }
 
     [[nodiscard]] Red::Handle<Red::entEntityParametersStorage> GetEntityParams() const
