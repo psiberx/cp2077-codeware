@@ -290,3 +290,7 @@ using numeric::float16_t;
 #include "Red/Specializations.hpp"
 #include "Red/TypeInfo.hpp"
 #include "Red/Utils.hpp"
+
+#ifdef GetObject
+#undef GetObject
+#endif

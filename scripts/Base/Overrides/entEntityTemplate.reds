@@ -1,5 +1,3 @@
-// CODE GENERATED. DO NOT EDIT.
-
 public native class entEntityTemplate extends resStreamedResource {
   public native let includes: array<entTemplateInclude>;
   public native let appearances: array<entTemplateAppearance>;
@@ -11,4 +9,6 @@ public native class entEntityTemplate extends resStreamedResource {
   public native let resolvedDependencies: array<ResourceAsyncRef>;
   public native let inplaceResources: array<ResourceRef>;
   public native let compiledEntityLODFlags: Uint16;
+
+  public native func GetCompiledData() -> ref<PackageBuffer>
 }

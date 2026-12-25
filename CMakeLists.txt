@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.0.0)
 
 project(
   Codeware
-  VERSION 1.22.5
+  VERSION 1.23.0
   LANGUAGES CXX
 )
 
@@ -97,7 +97,8 @@ include(FetchContent)
 
 option(RED4EXT_HEADER_ONLY "" ON)
 
-add_subdirectory(vendor/RED4ext.SDK)
+file(REAL_PATH "vendor/RED4ext.SDK" RED4EXT_SDK_DIR)
+add_subdirectory("${RED4EXT_SDK_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/vendor/RED4ext.SDK")
 
 ### fengwang/float16_t ###
 

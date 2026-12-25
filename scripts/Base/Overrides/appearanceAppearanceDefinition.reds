@@ -1,5 +1,3 @@
-// CODE GENERATED. DO NOT EDIT.
-
 public native class appearanceAppearanceDefinition extends ISerializable {
   public native let name: CName;
   public native let parentAppearance: CName;
@@ -17,4 +15,6 @@ public native class appearanceAppearanceDefinition extends ISerializable {
   public native let resolvedDependencies: array<ResourceAsyncRef>;
   public native let looseDependencies: array<ResourceAsyncRef>;
   public native let censorFlags: Uint32;
+
+  public native func GetCompiledData() -> ref<PackageBuffer>
 }
