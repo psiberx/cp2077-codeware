@@ -1055,8 +1055,8 @@ func AddComponentToEntityTemplate(resource: ref<entEntityTemplate>) {
 ### File resources (file system depot)
 
 You can dynamically create/modify resources and save them as loose files in `r6/depot`.
-
 File resources are recognized by the engine under their associated path.
+
 Next example builds new texture atlas from PNG file.
 After saving, both texture and atlas can be used as regular resources, e.g. render `mod/my.inkatlas` with `inkImage`.
 
