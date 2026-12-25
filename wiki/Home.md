@@ -1,4 +1,4 @@
-Version: 1.21.0
+Version: 1.23.0
 
 ## Lifecycle
 
@@ -952,6 +952,52 @@ public class LocalizationPackage extends ModLocalizationPackage {
 
 ## Resources
 
+### Reading resources
+
+With direct depot access, you can read any game resources on demand:
+
+```swift
+class MySystem extends ScriptableSystem {
+  private func OnAttach() {
+    let token = GameInstance.GetResourceDepot()
+      .LoadResource(r"base\\vehicles\\standard\\v_standard3_thorton_mackinaw_01__basic_01.ent");
+    token.RegisterCallback(this, n"OnResourceReady");
+  }
+
+  private cb func OnResourceReady(token: ref<ResourceToken>) {
+    let template = token.GetResource() as entEntityTemplate;
+
+    FTLog("Available appearances:");
+
+    for appearance in template.appearances {
+      FTLog(s"- \(appearance.name)");
+    }
+  }
+}
+```
+
+### Checking resource existence
+
+You can check if any particular archive (legacy and redmod) or resource is present in the game.
+
+For example, you can use it to check if mod is installed correctly:
+
+```swift
+let depot = GameInstance.GetResourceDepot();
+if !depot.ArchiveExists("MyMod.archive") {
+  FTLog("MyMod.archive not found. Did you enable mods?");
+}
+```
+
+Or to handle compatibility with another mod:
+
+```swift
+let depot = GameInstance.GetResourceDepot();
+if depot.ResourceExists(r"mod\\entities\\vehicle.ent") {
+  FTLog("Another mod detected");
+}
+```
+
 ### Resource references
 
 Resource references (`rRef` and `raRef`) can now be imported and manipulated from scripts.
@@ -974,55 +1020,106 @@ FTLog(s"Hash: \(ResourceRef.GetHash(weapon.effect))");
 FTLog(s"Loaded: \(ResourceRef.IsLoaded(weapon.effect))");
 ```
 
-### Checking resource existence
+### Resource packages
 
-With basic depot access, you can check if any particular archive (legacy and redmod) or resource is present in the game. 
+Some resource data is stored as buffers instead of directly accessible properties.
+Most notable examples are components from `.ent` and `.app`, and instance data of `worldEntityNode`.
+You can read and modify these buffers using `EntityPackageLoader` and `EntityPackageBuilder`.
 
-For example, you can use to check if mod is intalled correctly:
+```swift
+func ReadEntityTemplateComponents(resource: ref<entEntityTemplate>) {
+  let compiledData = resource.GetCompiledData();
+
+  let packageLoader = new EntityPackageLoader();
+  packageLoader.Load(compiledData);
+
+  for component in packageLoader.GetComponents() {
+    FTLog(s"- \(component.name) \(component.GetClassName())");
+  }
+}
+
+func AddComponentToEntityTemplate(resource: ref<entEntityTemplate>) {
+  let newComponent = new MeshComponent();
+  newComponent.name = n"DynamicComponent";
+  newComponent.mesh = ResourceAsyncRef.FromPath(r"mod/my.mesh");
+  newComponent.id = ToCRUID(1337ul);
+
+  let compiledData = resource.GetCompiledData();
+  let packageBuilder = new EntityPackageBuilder();
+  packageBuilder.AddPackage(compiledData); // Add existing data
+  packageBuilder.AddComponent(newComponent); // Add new component
+  packageBuilder.Save(compiledData); // Update template data
+}
+```
+
+### File resources (file system depot)
+
+You can dynamically create/modify resources and save them as loose files in `r6/depot`.
+
+File resources are recognized by the engine under their associated path.
+Next example builds new texture atlas from PNG file.
+After saving, both texture and atlas can be used as regular resources, e.g. render `mod/my.inkatlas` with `inkImage`.
 
 ```swift
 let depot = GameInstance.GetResourceDepot();
-if !depot.ArchiveExists("MyMod.archive") {
-  FTLog("MyMod.archive not found. Did you enable mods?");
-}
+
+let texture = CBitmapTexture.FromPNG("r6/storage/my.png");
+depot.WriteFileResource(r"mod/my.xbm", texture);
+
+let atlas = new inkTextureAtlas();
+ArrayResize(atlas.slots[0].parts, 1);
+atlas.slots[0].texture = ResourceAsyncRef.FromPath(r"mod/my.xbm");
+atlas.slots[0].parts[0].partName = n"img";
+atlas.slots[0].parts[0].clippingRectInUVCoords = RectF(0.0, 0.0, 1.0, 1.0);
+
+depot.WriteFileResource(r"mod/my.inkatlas", atlas);
 ```
 
-Or to handle compatibility with another mod:
+You can write any arbitrary data for your mod using `JsonResource`:
 
 ```swift
-let depot = GameInstance.GetResourceDepot();
-if depot.ResourceExists(r"mod\\entities\\vehicle.ent") {
-  FTLog("Another mod detected");
+public class CustomData {
+  public let number: Int32;
+  public let str: String;
+  public let name: CName;
+}
+
+func WriteData() {
+  let data = new CustomData();
+  data.number = RandRange(1, 10);
+  data.str = s"test string";
+  data.name = n"test name";
+
+  let json = new JsonResource();
+  json.root = ToSerializable(data);
+
+  let depot = GameInstance.GetResourceDepot();
+  depot.WriteFileResource(r"mod/data.json", json);
 }
 ```
 
-### Reading resources
+File resources can be read synchronously, bypassing the resource token.
 
 ```swift
-class MySystem extends ScriptableSystem {
-  private func OnAttach() {
-    let token = GameInstance.GetResourceDepot()
-      .LoadResource(r"base\\vehicles\\standard\\v_standard3_thorton_mackinaw_01__basic_01.ent");
-    token.RegisterCallback(this, n"OnResourceReady");
-  }
+func ReadData() {
+  let depot = GameInstance.GetResourceDepot();
+  let json = depot.ReadFileResource(r"mod/data.json") as JsonResource;
+  let data = ToScriptable(json.root) as CustomData;
 
-  private cb func OnResourceReady(token: ref<ResourceToken>) {
-    let template = token.GetResource() as entEntityTemplate;
-
-    FTLog("Available appearances:");
-
-    for appearance in template.appearances {
-      FTLog(s"- \(appearance.name)");
-    }
-  }
+  FTLog(s"CustomData: \(data.number) \(data.name) \(data.str)");
 }
 ```
+
+File resources can be opened and edited with WolvenKit like any other resources.
 
 ### Reference
 
-- [ResourceDepot](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Depot/ResourceDepot.reds)
-- [ResourceReference](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Depot/ResourceReference.reds)
-- [ResourceToken](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Depot/ResourceToken.reds)
+- [ResourceDepot](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/ResourceDepot.reds)
+- [ResourceToken](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/ResourceToken.reds)
+- [ResourceReference](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/ResourceReference.reds)
+- [PackageBuffer](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/PackageBuffer.reds)
+- [EntityPackageLoader](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/EntityPackageLoader.reds)
+- [EntityPackageBuilder](https://github.com/psiberx/cp2077-codeware/blob/main/scripts/Resource/EntityPackageBuilder.reds)
 
 ## Jobs
 
