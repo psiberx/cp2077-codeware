@@ -16,5 +16,5 @@ public native class appearanceAppearanceDefinition extends ISerializable {
   public native let looseDependencies: array<ResourceAsyncRef>;
   public native let censorFlags: Uint32;
 
-  public native func GetCompiledData() -> ref<PackageBuffer>
+  public static native func GetCompiledData(self: ref<appearanceAppearanceDefinition>) -> ref<PackageBuffer>
 }

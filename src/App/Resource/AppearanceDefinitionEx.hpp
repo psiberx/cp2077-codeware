@@ -6,9 +6,15 @@ namespace App
 {
 struct AppearanceDefinitionEx : Red::appearanceAppearanceDefinition
 {
-    Red::Handle<PackageBufferWrapper> GetCompiledData()
+    static Red::Handle<PackageBufferWrapper> GetCompiledData(
+        const Red::Handle<Red::appearanceAppearanceDefinition>& aSelf)
     {
-        return Red::MakeHandle<PackageBufferWrapper>(Red::ToHandle(this), compiledData, compiledDataHeader);
+        if (!aSelf)
+        {
+            return {};
+        }
+
+        return Red::MakeHandle<PackageBufferWrapper>(aSelf, aSelf->compiledData, aSelf->compiledDataHeader);
     }
 };
 }
