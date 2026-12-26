@@ -60,12 +60,9 @@ struct PackageBufferWrapper : Red::IScriptable
 
         Red::JobQueue jobQueue;
         jobQueue.Wait(deferredToken->job);
-        jobQueue.Dispatch([selfWeak = Red::ToWeakHandle(this)]() {
-            if (const auto self = selfWeak.Lock())
-            {
-                self->dataBuffer = self->deferredBuffer->raw;
-                self->UpdateLayout();
-            }
+        jobQueue.Dispatch([self = Red::ToHandle(this)]() {
+            self->dataBuffer = self->deferredBuffer->raw;
+            self->UpdateLayout();
         });
         
         loadingJob = jobQueue.Capture();
