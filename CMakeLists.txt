@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 4.0.0)
 
 project(
   Codeware
-  VERSION 1.23.0
+  VERSION 1.23.1
   LANGUAGES CXX
 )
 
