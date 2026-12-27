@@ -25,6 +25,13 @@ constexpr auto CaptureScriptData = Core::RawFunc<
     /* type = */ void (*)(void* aSnapshot, const Red::DynArray<Red::IScriptable>& aObjects)>();
 }
 
+namespace Raw::IFunction
+{
+constexpr auto GetFunctionHash = Core::RawFunc<
+    /* addr = */ 889523880UL, // symbol: rtti::Function::GetFunctionHash
+    /* type = */ uint64_t (*)(Red::CBaseFunction* aFunc)>();
+}
+
 namespace Red
 {
 template<typename T>
@@ -50,8 +57,6 @@ protected:
         Hook<Raw::CClass::ClearScriptData>(&OnClearClassScriptData).OrThrow();
         HookBefore<Raw::ScriptBinder::CreateFunctions>(&OnBeforeBindFunctions).OrThrow();
         HookBefore<Raw::CScriptSnapshot::CaptureScriptData>(&OnBeforeCaptureScriptData).OrThrow();
-        // HookAfter<Raw::ScriptBinder::BindModdedScripts>(&OnAfterBindModdedScripts).OrThrow();
-        // HookAfter<Raw::ScriptBinder::BindBaseScripts>(&OnAfterBindBaseScripts).OrThrow();
     }
 
     static void OnClearScriptedGlobalFunctions(Red::CRTTISystem* aSystem)
@@ -63,9 +68,17 @@ protected:
         {
             if (IsScriptModFunction(func))
             {
-                DeactivateFunction(func);
-                aSystem->UnregisterFunction(reinterpret_cast<Red::CGlobalFunction*>(func));
+                DeactivateFunctionCode(func);
+
+                if (IsPatchFunction(func))
+                {
+                    aSystem->funcs.Remove(func->fullName);
+                    aSystem->funcsByHash.Remove(func->shortName);
+                    aSystem->funcsByHash.Remove(Raw::IFunction::GetFunctionHash(func));
+                }
             }
+
+            DeactivateFunctionPatches(func);
         }
     }
 
@@ -91,9 +104,15 @@ protected:
             const auto func = aClass->funcs[i];
             if (IsScriptModFunction(func))
             {
-                DeactivateFunction(func);
-                aClass->funcs.RemoveAt(i);
+                DeactivateFunctionCode(func);
+
+                if (IsPatchFunction(func))
+                {
+                    aClass->funcs.RemoveAt(i);
+                }
             }
+
+            DeactivateFunctionPatches(func);
         }
 
         for (auto i = static_cast<int32_t>(aClass->staticFuncs.Size()) - 1; i >= 0; --i)
@@ -101,14 +120,20 @@ protected:
             const auto func = aClass->staticFuncs[i];
             if (IsScriptModFunction(func))
             {
-                DeactivateFunction(func);
-                aClass->staticFuncs.RemoveAt(i);
+                DeactivateFunctionCode(func);
+
+                if (IsPatchFunction(func))
+                {
+                    aClass->staticFuncs.RemoveAt(i);
+                }
             }
+
+            DeactivateFunctionPatches(func);
         }
 
         // for (auto i = static_cast<int32_t>(aClass->listeners.Size()) - 1; i >= 0; --i)
         // {
-        //     if (aClass->listeners[i ].isScripted)
+        //     if (aClass->listeners[i].isScripted)
         //     {
         //         aClass->listeners.RemoveAt(i);
         //     }
@@ -136,7 +161,7 @@ protected:
 
             if (!scriptFunc->rttiFunc)
             {
-                ResolveFunction(scriptFunc, rtti);
+                ResolveExactFunction(scriptFunc, rtti);
             }
         }
     }
@@ -161,31 +186,32 @@ protected:
         }
     }
 
-    static void OnAfterBindBaseScripts(Red::ScriptBinder* aBinder, Red::ScriptBundle* aBundle,
-                                       Red::ScriptReport& aReport, bool a4)
+    static bool IsScriptModFunction(Red::CBaseFunction* aFunc)
     {
-        Core::Set<Red::CBaseFunction*> resolvedFuncs;
-        CollectResolvedFunctions(aBundle, resolvedFuncs);
-
-        DeactivateUnresolvedFunctions(resolvedFuncs);
+        return !aFunc->flags.isNative && aFunc->flags.isMod;
     }
 
-    static void OnAfterBindModdedScripts(Red::ScriptBinder* aBinder, Red::DynArray<Red::ModEnv*>& aModEnvs,
-                                         Red::ScriptBundle* aRootBundle, Red::ScriptReport& aReport)
+    static bool IsPatchFunction(Red::CBaseFunction* aFunc)
     {
-        Core::Set<Red::CBaseFunction*> resolvedFuncs;
-        CollectResolvedFunctions(aRootBundle, resolvedFuncs);
-
-        for (const auto& modEnv : aModEnvs)
-        {
-            CollectResolvedFunctions(modEnv->bundle, resolvedFuncs);
-        }
-
-        DeactivateUnresolvedFunctions(resolvedFuncs);
+        return aFunc->flags.isPatch;
     }
 
-    static void ResolveFunction(Red::ScriptFunction* aScriptFunc, Red::CRTTISystem* aRtti,
-                                Red::CClass* aRttiClass = nullptr)
+    static void DeactivateFunctionCode(Red::CBaseFunction* aFunc)
+    {
+        aFunc->bytecode.bytecode.buffer.Clear();
+        aFunc->patchType = 0;
+        aFunc->original = nullptr;
+    }
+
+    static void DeactivateFunctionPatches(Red::CBaseFunction* aFunc)
+    {
+        aFunc->flags.isPatch = false;
+        aFunc->wrappers.Clear();
+        aFunc->replacers.Clear();
+    }
+
+    static void ResolveExactFunction(Red::ScriptFunction* aScriptFunc, Red::CRTTISystem* aRtti,
+                                     Red::CClass* aRttiClass = nullptr)
     {
         if (!aRttiClass)
         {
@@ -206,118 +232,39 @@ protected:
             else
             {
                 aScriptFunc->rttiFunc = aRtti->GetFunction(aScriptFunc->name);
-
-                if (aScriptFunc->rttiFunc)
-                {
-                    return;
-                }
-
-                aScriptFunc->rttiFunc = aRtti->GetFunctionByHash(aScriptFunc->name);
-
-                if (aScriptFunc->rttiFunc || !aScriptFunc->annotClassName)
-                {
-                    return;
-                }
-
-                aRttiClass = aRtti->GetClass(aScriptFunc->annotClassName);
-
-                if (!aRttiClass)
-                {
-                    return;
-                }
-            }
-        }
-
-        for (auto rttiFunc : aRttiClass->funcs)
-        {
-            if (rttiFunc->fullName == aScriptFunc->name)
-            {
-                aScriptFunc->rttiFunc = rttiFunc;
-                return;
-            }
-        }
-
-        for (auto rttiFunc : aRttiClass->staticFuncs)
-        {
-            if (rttiFunc->fullName == aScriptFunc->name)
-            {
-                aScriptFunc->rttiFunc = rttiFunc;
                 return;
             }
         }
 
         if (aScriptFunc->flags.isStatic)
         {
+            for (auto rttiFunc : aRttiClass->staticFuncs)
+            {
+                if (rttiFunc->fullName == aScriptFunc->name)
+                {
+                    aScriptFunc->rttiFunc = rttiFunc;
+                    return;
+                }
+            }
+
             std::string fullName;
             fullName.append(aRttiClass->name.ToString());
             fullName.append("::");
             fullName.append(aScriptFunc->name.ToString());
 
             aScriptFunc->rttiFunc = aRtti->GetFunction(fullName.c_str());
-
-            if (aScriptFunc->rttiFunc)
-            {
-                return;
-            }
         }
-
-        if (aRttiClass->parent)
+        else
         {
-            ResolveFunction(aScriptFunc, aRtti, aRttiClass->parent);
-        }
-    }
-
-    static void CollectResolvedFunctions(const Red::ScriptBundle* aBundle,
-                                         Core::Set<Red::CBaseFunction*>& aResolvedFuncs)
-    {
-        for (const auto& func : aBundle->globals)
-        {
-            if (!func->IsImported() && func->rttiFunc)
+            for (auto rttiFunc : aRttiClass->funcs)
             {
-                aResolvedFuncs.insert(func->rttiFunc);
-            }
-        }
-
-        for (const auto& cls : aBundle->classes)
-        {
-            for (const auto& func : cls->functions)
-            {
-                if (!func->IsImported() && func->rttiFunc)
+                if (rttiFunc->fullName == aScriptFunc->name)
                 {
-                    aResolvedFuncs.insert(func->rttiFunc);
+                    aScriptFunc->rttiFunc = rttiFunc;
+                    return;
                 }
             }
         }
-    }
-
-    static void DeactivateUnresolvedFunctions(const Core::Set<Red::CBaseFunction*>& aResolvedFuncs)
-    {
-        Red::DynArray<Red::CBaseFunction*> allFuncs;
-        Red::CRTTISystem::Get()->GetClassFunctions(allFuncs);
-
-        for (const auto& func : allFuncs)
-        {
-            if (!func->flags.isNative && !aResolvedFuncs.contains(func))
-            {
-                if (Red::IsSpecial(func))
-                {
-                    continue;
-                }
-
-                DeactivateFunction(func);
-            }
-        }
-    }
-
-    static void DeactivateFunction(Red::CBaseFunction* aFunc)
-    {
-        aFunc->bytecode.bytecode.buffer.Clear();
-        aFunc->unkE8 = nullptr;
-    }
-
-    static bool IsScriptModFunction(Red::CBaseFunction* aFunc)
-    {
-        return !aFunc->flags.isNative && (aFunc->flags.b11 || aFunc->unkE8);
     }
 };
 }
