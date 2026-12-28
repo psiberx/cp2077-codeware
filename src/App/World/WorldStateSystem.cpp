@@ -3,7 +3,7 @@
 #include "Core/Facades/Container.hpp"
 #include "Red/Shared/CommunitySystem.hpp"
 #include "Red/Shared/NodeRef.hpp"
-#include "Red/Shared/StreamingWorld.hpp"
+#include "Red/Shared/StreamingSystem.hpp"
 
 void App::WorldStateSystem::OnWorldAttached(Red::world::RuntimeScene*)
 {
